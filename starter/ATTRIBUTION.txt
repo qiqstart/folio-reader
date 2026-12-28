@@ -1,13 +1,14 @@
-Starter shelf
+Starter bookcase — Public Domain & CC0 texts
 
-Sermon Notes (sermon-notes.pdf)
-  A blank ruled notebook made for this fork. No third-party text.
+1. The Holy Bible (BSB) — starter/holy-bible-bsb.pdf
+   Translation: Berean Standard Bible (BSB), Complete 66 Books (Old & New Testaments)
+   License:     Public Domain (CC0 1.0 Universal)
+   Source:      Berean Bible (https://berean.bible) via Free Use Bible API (https://bible.helloao.org/api/BSB/)
 
-John and Psalms 1–23 (john-psalms-web.pdf)
-  World English Bible. Public domain.
-  This edition writes the divine name as Yahweh.
-  Source text: the World English Bible files shipped with Study Engine
-  (eBible, public domain). Strong's markup in the source JSON was removed
-  when the PDF was set.
+2. Morning and Evening — starter/morning-and-evening.pdf
+   Author:      Charles Haddon Spurgeon (1834–1892)
+   Original:    Morning by Morning (1865) & Evening by Evening (1868), Public Domain
+   Edition:     Digital Markdown edition (https://github.com/lyteword/chspurgeon-mae), CC0 1.0 Universal
 
-The reader itself is Folio, GPL-3.0-only. See LICENSE and COPYRIGHT.
+3. Sermon Notes — starter/sermon-notes.pdf
+   Description: 24-page blank ruled notebook generated for this fork (Public Domain / CC0)

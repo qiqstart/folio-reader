@@ -98,7 +98,7 @@ class App {
     this.penSeen = false;
     this.metas = [];
     this.sort = ORDERS.some((o) => o.key === pref('sort', 'added')) ? pref('sort', 'added') : 'added';
-    this.group = GROUPS.some((g) => g.key === pref('group', 'none')) ? pref('group', 'none') : 'none';
+    this.group = GROUPS.some((g) => g.key === pref('group', 'shelves')) ? pref('group', 'shelves') : 'shelves';
     this.reverse = pref('reverse', '0') === '1';
     this.plank = pref('plank', 'none');
     this.shelves = loadShelves();
