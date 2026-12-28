@@ -2079,3 +2079,19 @@ body[data-mode='reading'] #empty {
   object-fit: cover;
   display: block;
 }
+
+
+/* Starter shelf (this fork): shown only while a starter book is missing. */
+#starter-btn {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 6;
+  font: inherit;
+}
+#starter-btn[hidden] { display: none; }
+body[data-mode='reading'] #starter-btn { display: none; }
+body[data-mode='shelf']:has(#empty:not([hidden])) #starter-btn {
+  bottom: calc(22% + env(safe-area-inset-bottom, 0px));
+}

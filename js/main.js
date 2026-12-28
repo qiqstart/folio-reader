@@ -17,6 +17,7 @@ import { Loupe } from './loupe.js';
 import * as store from './store.js';
 import { makeBackup, openBackup, restoreBackup } from './backup.js';
 import { importFiles, exportAnnotated, folderShelves, filesFromDrop } from './library.js';
+import { setupStarterShelf } from './starter.js';
 import { fromFor, fromOf, pagesFor, realPage, relay } from './leaves.js';
 import { turnAround } from './turned.js';
 import { canvasToBlob, openPdf, turnedDoc, renderPageToCanvas, samplePages, TONE_V } from './pdfdoc.js';
@@ -141,6 +142,7 @@ class App {
     this.resize();
     this.bindInput();
     await this.loadLibrary();
+    await setupStarterShelf(this);
     this.lighting.restore(); // the room light left on last time
     this.emptyBin();
     this.ui.syncLight(this.lighting);

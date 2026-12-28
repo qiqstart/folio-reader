@@ -1,0 +1,13 @@
+Starter shelf
+
+Sermon Notes (sermon-notes.pdf)
+  A blank ruled notebook made for this fork. No third-party text.
+
+John and Psalms 1–23 (john-psalms-web.pdf)
+  World English Bible. Public domain.
+  This edition writes the divine name as Yahweh.
+  Source text: the World English Bible files shipped with Study Engine
+  (eBible, public domain). Strong's markup in the source JSON was removed
+  when the PDF was set.
+
+The reader itself is Folio, GPL-3.0-only. See LICENSE and COPYRIGHT.
