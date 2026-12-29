@@ -237,8 +237,9 @@ def build_greek_bible_pdf(out_path: Path, spec: dict) -> tuple[int, int]:
                 v_parts.append(
                     f'<super><font name="NotoSerif-Bold" size="8.5" color="#6b5d4d">{v_idx}</font></super> {xml_escape(txt)}'
                 )
-            if v_parts:
-                story.append(Paragraph(" ".join(v_parts), st_body))
+            # Group into readable ~5-verse paragraphs so long chapters flow directly below book titles
+            for i in range(0, len(v_parts), 5):
+                story.append(Paragraph(" ".join(v_parts[i : i + 5]), st_body))
 
     doc = HeaderFooterDoc(
         str(out_path),
@@ -248,12 +249,3 @@ def build_greek_bible_pdf(out_path: Path, spec: dict) -> tuple[int, int]:
         topMargin=MARGIN_T,
         bottomMargin=MARGIN_B,
         title=spec["pdf_title"],
-        author=spec["pdf_author"],
-    )
-    frame = Frame(MARGIN_L, MARGIN_B, body_w, PAGE_H - MARGIN_T - MARGIN_B, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
-    doc.addPageTemplates([
-        PageTemplate(id="cover", frames=[frame]),
-        PageTemplate(id="body", frames=[frame], onPage=draw_body_chrome),
-    ])
-    doc.build(story)
-    return doc.page, out_path.stat().st_size
