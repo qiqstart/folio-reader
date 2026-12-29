@@ -145,7 +145,15 @@
       "shelf": "bibles",
       "section": "Greek & Hebrew originals",
       "layout": "bible-greek",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/greek-nt-byz.pdf",
+      "cover": {
+        "title": "Ἡ Καινὴ Διαθήκη",
+        "sub": "Byzantine Majority Text (Robinson–Pierpont 2018)",
+        "attr": "Byzantine Majority Text Greek New Testament (Robinson–Pierpont) · Public Domain.<br/>Text via Study Engine bundled canon (BYZ).<br/>Typeset for Folio Reader with Noto Serif (SIL OFL 1.1).",
+        "pdfTitle": "Greek New Testament (Byzantine, BYZ)",
+        "pdfAuthor": "Robinson–Pierpont"
+      }
     },
     {
       "id": "TAGNT",
@@ -168,7 +176,15 @@
       "shelf": "bibles",
       "section": "Greek & Hebrew originals",
       "layout": "bible-greek",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/greek-nt-tagnt.pdf",
+      "cover": {
+        "title": "Ἡ Καινὴ Διαθήκη",
+        "sub": "STEPBible Translators Amalgamated Greek NT (TAGNT)",
+        "attr": "STEPBible Translators Amalgamated Greek NT (TAGNT) · CC BY 4.0.<br/>Created by STEPBible (www.STEPBible.org), Tyndale House, Cambridge.<br/>Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).<br/>Typeset for Folio Reader with Noto Serif (SIL OFL 1.1).",
+        "pdfTitle": "Greek New Testament (STEPBible TAGNT)",
+        "pdfAuthor": "STEPBible / Tyndale House"
+      }
     },
     {
       "id": "HEBMOD",
@@ -285,8 +301,21 @@
       "shelf": "bibles",
       "section": "Arabic",
       "layout": "bible-rtl",
-      "status": "sample",
-      "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf"
+      "status": "built",
+      "output": "library/pdfs/holy-bible-arabic-vdv.pdf",
+      "cover": {
+        "title": "الكتاب المقدس",
+        "sub": "Smith–Van Dyck Arabic Bible",
+        "attr": "Smith–Van Dyck Arabic Bible (1865) · Public Domain.<br/>Text via Free Use Bible API (bible.helloao.org, arb_vdv).<br/>Typeset for Folio Reader.",
+        "pdfTitle": "The Holy Bible (Arabic Van Dyck)",
+        "pdfAuthor": "Smith–Van Dyck",
+        "testaments": {
+          "OT": "العهد القديم",
+          "NT": "العهد الجديد"
+        },
+        "chapterPrefix": "الأصحاح",
+        "psalmPrefix": "مزمور"
+      }
     },
     {
       "id": "SPARV1909",

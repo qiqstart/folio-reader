@@ -19,6 +19,25 @@ Starter bookcase — Public Domain & CC0 texts
    Source:      eBible.org (https://ebible.org/Scriptures/details.php?id=eng-web) via Free Use Bible API (https://bible.helloao.org/api/eng_web/)
    Built by:    scripts/library/build.py from library/manifest.json
 
+library/pdfs/holy-bible-arabic-vdv.pdf
+  The Holy Bible — Smith–Van Dyck Arabic Bible (1865, vocalized, 66 books).
+  License: Public Domain.
+  Source: Free Use Bible API (https://bible.helloao.org, translation arb_vdv).
+  Fonts: Noto Naskh Arabic and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).
+
+library/pdfs/greek-nt-byz.pdf
+  Greek New Testament — Byzantine Majority Text (Robinson–Pierpont, 27 books).
+  License: Public Domain.
+  Source: Study Engine bundled canon (BYZ).
+  Font: Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerif.txt).
+
+library/pdfs/greek-nt-tagnt.pdf
+  Greek New Testament — STEPBible Translators Amalgamated Greek NT (TAGNT, 27 books).
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  Attribution: STEPBible (https://www.STEPBible.org), Tyndale House, Cambridge.
+  Source: Study Engine bundled canon (TAGNT).
+  Font: Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerif.txt).
+
 library/pdfs/hebrew-ot-wlc.pdf
   Hebrew Old Testament — Westminster Leningrad Codex (OSHB, 39 books, pointed with cantillation).
   License: Public Domain.

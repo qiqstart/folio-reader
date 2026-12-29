@@ -29,6 +29,20 @@
       "sha256": "f721c75ad0d240a2220a717ee0823dad81a502db39ce80cf6d59c9a4e915af61"
     },
     {
+      "id": "BYZ",
+      "output": "library/pdfs/greek-nt-byz.pdf",
+      "bytes": 1959167,
+      "pages": 893,
+      "sha256": "123ee41bea4748f169928b22357b3acaa2db712938b043e7438cb83cc548c132"
+    },
+    {
+      "id": "TAGNT",
+      "output": "library/pdfs/greek-nt-tagnt.pdf",
+      "bytes": 1916036,
+      "pages": 871,
+      "sha256": "cec984223791dc416d7befaac3d503d17eaf3934c009ee41d921e943056c3cad"
+    },
+    {
       "id": "HEBMOD",
       "output": "library/pdfs/hebrew-bible-modern.pdf",
       "bytes": 7459941,
@@ -44,10 +58,10 @@
     },
     {
       "id": "ARBVDV",
-      "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf",
-      "bytes": 98612,
-      "pages": 11,
-      "sha256": "a70f88c734d3779bd84e63f15bedd1929590e23078be09b1bae0d4a258ceec30"
+      "output": "library/pdfs/holy-bible-arabic-vdv.pdf",
+      "bytes": 28492348,
+      "pages": 3060,
+      "sha256": "40d26c2f1d9fbd800a740ea8c180a60f75e54757eb0c26519abd1d44e508084b"
     }
   ]
 }

@@ -102,6 +102,35 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class RtlPipelineTests(unittest.TestCase):
+    def test_arabic_van_dyck_manifest_and_rtl_helpers(self):
+        from scripts.library import rtl_bible_pdf
+        data = build.load_manifest()
+        arb = next(b for b in data["books"] if b["id"] == "ARBVDV")
+        self.assertEqual(build.gate(arb), "public")
+        self.assertEqual(arb["direction"], "rtl")
+        self.assertEqual(arb["status"], "built")
+        self.assertEqual(arb["output"], "library/pdfs/holy-bible-arabic-vdv.pdf")
+        self.assertTrue(rtl_bible_pdf.is_poetry("Ps", 23, 1))
+        self.assertTrue(rtl_bible_pdf.is_poetry("Job", 3, 1))
+        self.assertFalse(rtl_bible_pdf.is_poetry("Job", 1, 1))
+        self.assertFalse(rtl_bible_pdf.is_poetry("Gen", 1, 1))
+
+
+class GreekPipelineTests(unittest.TestCase):
+    def test_greek_manifest_entries_and_cc_by_attribution(self):
+        data = build.load_manifest()
+        by_id = {b["id"]: b for b in data["books"]}
+        for bid in ("BYZ", "TAGNT"):
+            e = by_id[bid]
+            self.assertEqual(build.gate(e), "public")
+            self.assertEqual(e["direction"], "ltr")
+            self.assertEqual(e["status"], "built")
+            self.assertTrue(e["output"].startswith("library/pdfs/"))
+        self.assertIn("STEPBible", by_id["TAGNT"]["cover"]["attr"])
+        self.assertIn("CC BY 4.0", by_id["TAGNT"]["cover"]["attr"])
+
+
 class HebrewPipelineTests(unittest.TestCase):
     def test_hebrew_manifest_entries_and_cc_by_attribution(self):
         data = build.load_manifest()
