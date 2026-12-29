@@ -1,5 +1,6 @@
 // Starter bookcase for this fork:
 //   - Bibles:       The Holy Bible (BSB) — full 66 books, CC0 1.0 Public Domain
+//                   The Holy Bible (WEB) — full 66 books, Public Domain (added by the v3 migration)
 //   - Devotions:    Morning and Evening by C. H. Spurgeon — Public Domain / CC0 1.0
 //   - Sermon Notes: 24-page ruled notebook
 //
@@ -11,6 +12,7 @@ import { saveShelves } from './arrange.js';
 
 const FLAG_V1 = 'folio-reader-starter-seeded';
 const FLAG_V2 = 'folio.starter.v2';
+const FLAG_V3 = 'folio.starter.v3';
 
 export const STARTER_SHELVES = [
   { id: 'bibles', name: 'Bibles' },
@@ -25,6 +27,15 @@ export const STARTERS = [
     title: 'The Holy Bible (BSB)',
     author: 'Berean Standard Bible',
     shelf: 'bibles',
+    section: 'English',
+  },
+  {
+    url: './starter/holy-bible-web.pdf',
+    name: 'The Holy Bible (WEB).pdf',
+    title: 'The Holy Bible (WEB)',
+    author: 'World English Bible',
+    shelf: 'bibles',
+    section: 'English',
   },
   {
     url: './starter/morning-and-evening.pdf',
@@ -42,10 +53,20 @@ export const STARTERS = [
   },
 ];
 
+// Starter books added by the v3 migration, for people who already had the v2 bookcase.
+// Only these are added on upgrade: a v2 starter book the reader deleted stays deleted.
+export const V3_ADDITIONS = ['The Holy Bible (WEB)'];
+
+// English Bibles put in the "English" section of the Bibles shelf by v3, only if they
+// are on the Bibles shelf and have no section yet (a section the reader chose stays).
+const V3_ENGLISH_TITLES = new Set(['the holy bible (bsb)', 'the holy bible (web)']);
+const ENGLISH_SECTION = 'English';
+
 // Mapping for existing unshelved starter books (including v1's short WEB Bible)
 const LEGACY_SHELF_BY_TITLE = new Map([
   ['the holy bible (bsb)', 'bibles'],
   ['john and psalms 1-23 (web)', 'bibles'],
+  ['the holy bible (web)', 'bibles'],
   ['morning and evening', 'devotions'],
   ['sermon notes', 'sermon-notes'],
 ]);
@@ -66,6 +87,20 @@ function markV2Seeded() {
   try {
     localStorage.setItem(FLAG_V2, '1');
     localStorage.setItem(FLAG_V1, '1');
+  } catch {}
+}
+
+function isV3Seeded() {
+  try {
+    return localStorage.getItem(FLAG_V3) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markV3Seeded() {
+  try {
+    localStorage.setItem(FLAG_V3, '1');
   } catch {}
 }
 
@@ -126,6 +161,21 @@ async function missingStarters() {
   return STARTERS.filter((s) => !have.has(normTitle(s.title)));
 }
 
+/** Put the English Bibles in the Bibles shelf's "English" section when they have no section yet. */
+async function assignEnglishSection(shelfMap) {
+  const bibles = shelfMap.get('bibles');
+  if (!bibles) return 0;
+  const changed = [];
+  for (const m of await store.listBooks()) {
+    if (m.shelf !== bibles.id || m.section) continue;
+    if (!V3_ENGLISH_TITLES.has(normTitle(m.title))) continue;
+    m.section = ENGLISH_SECTION;
+    changed.push(m);
+  }
+  if (changed.length) await store.putBooks(changed);
+  return changed.length;
+}
+
 async function fetchStarterFile(s) {
   const res = await fetch(s.url);
   if (!res.ok) throw new Error(`${s.name}: ${res.status}`);
@@ -133,12 +183,7 @@ async function fetchStarterFile(s) {
   return new File([blob], s.name, { type: 'application/pdf' });
 }
 
-/** Add any starter books that are not already on the shelf or in the bin, placing each onto its designated shelf. */
-export async function loadStarterShelf(app) {
-  const shelfMap = ensureStarterShelves(app);
-  const moved = await assignExistingStarterShelves(app, shelfMap);
-  const missing = await missingStarters();
-
+async function addStarters(app, shelfMap, missing) {
   const addedTitles = [];
   for (const s of missing) {
     const file = await fetchStarterFile(s);
@@ -154,14 +199,43 @@ export async function loadStarterShelf(app) {
     );
     addedTitles.push(s.title);
   }
+  return addedTitles;
+}
 
-  if (moved > 0 || addedTitles.length > 0) {
-    app.metas = await store.listBooks();
-    app.relayout();
-    if (app.group === 'shelves' && app.shelf && app.shelf.rows && app.shelf.rows.length) {
-      app.shelf.goToRow(0);
-    }
+async function refreshLibrary(app, changed) {
+  if (!changed) return;
+  app.metas = await store.listBooks();
+  app.relayout();
+  if (app.group === 'shelves' && app.shelf && app.shelf.rows && app.shelf.rows.length) {
+    app.shelf.goToRow(0);
   }
+}
+
+/** Add any starter books that are not already on the shelf or in the bin, placing each onto its designated shelf. */
+export async function loadStarterShelf(app) {
+  const shelfMap = ensureStarterShelves(app);
+  const moved = await assignExistingStarterShelves(app, shelfMap);
+  const missing = await missingStarters();
+  const addedTitles = await addStarters(app, shelfMap, missing);
+  const sectioned = isV3Seeded() ? await assignEnglishSection(shelfMap) : 0;
+  await refreshLibrary(app, moved > 0 || addedTitles.length > 0 || sectioned > 0);
+  return addedTitles;
+}
+
+/**
+ * v3 migration: add the full World English Bible to the Bibles shelf for readers who already
+ * had the v2 bookcase, and put the English Bibles in its "English" section. Books and pen
+ * marks already there are never replaced or removed, and a WEB the reader deleted (in the bin)
+ * is not added again.
+ */
+export async function migrateStarterV3(app) {
+  if (isV3Seeded()) return [];
+  const shelfMap = ensureStarterShelves(app);
+  const missing = (await missingStarters()).filter((s) => V3_ADDITIONS.includes(s.title));
+  const addedTitles = await addStarters(app, shelfMap, missing);
+  const sectioned = await assignEnglishSection(shelfMap);
+  await refreshLibrary(app, addedTitles.length > 0 || sectioned > 0);
+  markV3Seeded();
   return addedTitles;
 }
 
@@ -179,6 +253,7 @@ export async function setupStarterShelf(app) {
       try {
         await loadStarterShelf(app);
         markV2Seeded();
+        markV3Seeded();
       } catch (err) {
         console.error('starter shelf', err);
         app.ui.toast('Could not load the starter shelf', 4000);
@@ -200,6 +275,11 @@ export async function setupStarterShelf(app) {
     } catch (err) {
       console.error('starter shelf', err);
     }
+  }
+  try {
+    await migrateStarterV3(app);
+  } catch (err) {
+    console.error('starter shelf v3', err);
   }
   await refresh();
 }

@@ -1,0 +1,567 @@
+{
+  "version": 1,
+  "about": "Folio library manifest (qiqstart/folio-reader#3). One entry per planned book. Built by scripts/library/build.py. See docs/2026-12-29-study-engine-library-plan.md.",
+  "books": [
+    {
+      "id": "BSB",
+      "title": "The Holy Bible (BSB)",
+      "author": "Berean Standard Bible",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-bible",
+        "translation": "BSB"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "status": "public-domain",
+        "url": "https://berean.bible/"
+      },
+      "attribution": "Berean Standard Bible (BSB), public domain (CC0 1.0). Text courtesy of Berean Bible (berean.bible) via Free Use Bible API (bible.helloao.org).",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "English",
+      "layout": "bible-english",
+      "status": "built",
+      "output": "starter/holy-bible-bsb.pdf"
+    },
+    {
+      "id": "WEB",
+      "title": "The Holy Bible (WEB)",
+      "author": "World English Bible",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-bible",
+        "translation": "eng_web",
+        "maxOrder": 66,
+        "note": "HelloAO id eng_web (World English Bible Classic, eBible eng-web). HelloAO has no translation id WEB. maxOrder 66 leaves out the deuterocanonical books."
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain",
+        "url": "https://ebible.org/Scriptures/details.php?id=eng-web"
+      },
+      "attribution": "World English Bible (WEB), public domain. Source: eBible.org (eng-web) via Free Use Bible API (bible.helloao.org).",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "English",
+      "layout": "bible-english",
+      "status": "built",
+      "output": "starter/holy-bible-web.pdf",
+      "cover": {
+        "sub": "World English Bible (WEB)",
+        "attr": "World English Bible (WEB) · Public Domain.<br/>Text from eBible.org (eng-web) via Free Use Bible API (bible.helloao.org).<br/>Typeset for Folio Reader.",
+        "pdfTitle": "The Holy Bible (WEB)",
+        "pdfAuthor": "World English Bible"
+      }
+    },
+    {
+      "id": "OSHB",
+      "title": "Westminster Leningrad Codex",
+      "author": "",
+      "language": "hbo",
+      "script": "Hebr",
+      "direction": "rtl",
+      "source": {
+        "reader": "bundled-bible",
+        "path": "public/canon/OSHB",
+        "helloao": "hbo_wlc"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain",
+        "note": "Text public domain; lemma/morphology CC BY 4.0 is left out."
+      },
+      "attribution": "Westminster Leningrad Codex, public domain (Open Scriptures Hebrew Bible).",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Greek & Hebrew originals",
+      "layout": "bible-rtl",
+      "status": "planned"
+    },
+    {
+      "id": "TAHOT",
+      "title": "STEPBible Hebrew Old Testament (TAHOT)",
+      "author": "",
+      "language": "hbo",
+      "script": "Hebr",
+      "direction": "rtl",
+      "source": {
+        "reader": "bundled-bible",
+        "path": "public/canon/TAHOT"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "status": "cc-by",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "TAHOT, STEP Bible (stepbible.org), CC BY 4.0. Tyndale House, Cambridge, and STEP Bible. Reading text only, without the word-level data. Source: https://github.com/STEPBible/STEPBible-Data",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Greek & Hebrew originals",
+      "layout": "bible-rtl",
+      "status": "planned"
+    },
+    {
+      "id": "BYZ",
+      "title": "Byzantine Greek New Testament (Robinson–Pierpont)",
+      "author": "",
+      "language": "grc",
+      "script": "Grek",
+      "direction": "ltr",
+      "source": {
+        "reader": "bundled-bible",
+        "path": "public/canon/BYZ"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "Robinson–Pierpont Byzantine Textform, public domain.",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Greek & Hebrew originals",
+      "layout": "bible-greek",
+      "status": "planned"
+    },
+    {
+      "id": "TAGNT",
+      "title": "STEPBible Greek New Testament (TAGNT)",
+      "author": "",
+      "language": "grc",
+      "script": "Grek",
+      "direction": "ltr",
+      "source": {
+        "reader": "bundled-bible",
+        "path": "public/canon/TAGNT"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "status": "cc-by",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "TAGNT, STEP Bible (stepbible.org), CC BY 4.0. Tyndale House, Cambridge, and STEP Bible. Reading text only, without the word-level data. Source: https://github.com/STEPBible/STEPBible-Data",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Greek & Hebrew originals",
+      "layout": "bible-greek",
+      "status": "planned"
+    },
+    {
+      "id": "HEBMOD",
+      "title": "Modern Hebrew Bible",
+      "author": "",
+      "language": "he",
+      "script": "Hebr",
+      "direction": "rtl",
+      "source": {
+        "reader": "bundled-bible",
+        "path": "public/canon/HEBMOD",
+        "helloao": "heb_mod"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain",
+        "url": "https://ebible.org/Scriptures/details.php?id=heb"
+      },
+      "attribution": "The Holy Bible in Modern Hebrew (incl. Delitzsch's Hebrew New Testament), public domain.",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Hebrew",
+      "layout": "bible-rtl",
+      "status": "planned"
+    },
+    {
+      "id": "HEBSG",
+      "title": "Salkinson–Ginsburg Hebrew New Testament",
+      "author": "",
+      "language": "he",
+      "script": "Hebr",
+      "direction": "rtl",
+      "source": {
+        "reader": "bundled-bible",
+        "path": "public/canon/HEBSG"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "Salkinson–Ginsburg Hebrew New Testament (1886), public domain.",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Hebrew",
+      "layout": "bible-rtl",
+      "status": "planned"
+    },
+    {
+      "id": "HEBLB",
+      "title": "Hebrew Living New Testament (Biblica)",
+      "author": "",
+      "language": "he",
+      "script": "Hebr",
+      "direction": "rtl",
+      "source": {
+        "reader": "bundled-bible",
+        "path": "public/canon/HEBLB",
+        "note": "Private: generated locally from JTS's Study Engine checkout, never committed or deployed."
+      },
+      "license": {
+        "id": "CC-BY-SA-4.0",
+        "status": "cc-by-sa",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "attribution": "Biblica Open Hebrew Living New Testament, Copyright 1979, 2009 Biblica, Inc., CC BY-SA 4.0.",
+      "visibility": "private",
+      "shelf": "bibles",
+      "section": "Hebrew",
+      "layout": "bible-rtl",
+      "status": "planned"
+    },
+    {
+      "id": "ARBVDV",
+      "title": "Smith–Van Dyck Arabic Bible",
+      "author": "",
+      "language": "ar",
+      "script": "Arab",
+      "direction": "rtl",
+      "source": {
+        "reader": "helloao-bible",
+        "translation": "arb_vdv"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain",
+        "url": "https://ebible.org/Scriptures/details.php?id=arb-vd"
+      },
+      "attribution": "Arabic Van Dyck Bible (Smith–Van Dyck), public domain. Source: eBible.org (arb-vd) via Free Use Bible API (bible.helloao.org).",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Arabic",
+      "layout": "bible-rtl",
+      "status": "sample",
+      "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf"
+    },
+    {
+      "id": "SPARV1909",
+      "title": "Reina-Valera 1909",
+      "author": "",
+      "language": "es",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-bible",
+        "translation": "spa_r09"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain",
+        "url": "https://ebible.org/Scriptures/details.php?id=spaRV1909"
+      },
+      "attribution": "Reina-Valera 1909, public domain.",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Spanish",
+      "layout": "bible-english",
+      "status": "planned"
+    },
+    {
+      "id": "CUVS",
+      "title": "Chinese Union Version (simplified)",
+      "author": "",
+      "language": "zh-Hans",
+      "script": "Hans",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-bible",
+        "translation": "cmn_cu1"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain",
+        "url": "https://ebible.org/Scriptures/details.php?id=cmn-cu89s"
+      },
+      "attribution": "Chinese Union Version (新标点和合本), public domain.",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Chinese",
+      "layout": "bible-cjk",
+      "status": "planned"
+    },
+    {
+      "id": "CUVT",
+      "title": "Chinese Union Version (traditional)",
+      "author": "",
+      "language": "zh-Hant",
+      "script": "Hant",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-bible",
+        "translation": "cmn_cuv"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain",
+        "url": "https://ebible.org/Scriptures/details.php?id=cmn-cu89t"
+      },
+      "attribution": "Chinese Union Version (新標點和合本), public domain.",
+      "visibility": "public",
+      "shelf": "bibles",
+      "section": "Chinese",
+      "layout": "bible-cjk",
+      "status": "planned"
+    },
+    {
+      "id": "SINHALA",
+      "title": "Sinhala Bible",
+      "author": "",
+      "language": "si",
+      "script": "Sinh",
+      "direction": "ltr",
+      "source": {
+        "reader": "undecided",
+        "note": "Candidates: the 1938 Sinhala Union text in qiqstart/sinhala-bible-reader, or HelloAO sin_wp. Neither license is verified."
+      },
+      "license": {
+        "id": "unverified",
+        "status": "unverified"
+      },
+      "attribution": "",
+      "visibility": "private",
+      "shelf": "bibles",
+      "section": "Sinhala",
+      "layout": "bible-sinhala",
+      "status": "held",
+      "note": "Held until the license is verified. JTS was offered a private, devices-only copy meanwhile (2026-12-29)."
+    },
+    {
+      "id": "MHCC",
+      "title": "Matthew Henry's Concise Commentary",
+      "author": "Matthew Henry",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "bundled-commentary",
+        "path": "public/canon/MHCC"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "Matthew Henry's Concise Commentary, public domain.",
+      "visibility": "public",
+      "shelf": "commentaries",
+      "section": "English",
+      "layout": "commentary",
+      "split": "whole",
+      "status": "planned"
+    },
+    {
+      "id": "keil-delitzsch",
+      "title": "Keil & Delitzsch Commentary on the Old Testament",
+      "author": "C. F. Keil and F. Delitzsch",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-commentary",
+        "commentary": "keil-delitzsch"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "Keil & Delitzsch Commentary on the Old Testament, public domain.",
+      "visibility": "public",
+      "shelf": "commentaries",
+      "section": "English",
+      "layout": "commentary",
+      "split": "whole",
+      "status": "planned"
+    },
+    {
+      "id": "jamieson-fausset-brown",
+      "title": "Jamieson-Fausset-Brown Bible Commentary",
+      "author": "R. Jamieson, A. R. Fausset and D. Brown",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-commentary",
+        "commentary": "jamieson-fausset-brown"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "Jamieson, Fausset and Brown Commentary, public domain.",
+      "visibility": "public",
+      "shelf": "commentaries",
+      "section": "English",
+      "layout": "commentary",
+      "split": "whole",
+      "status": "planned"
+    },
+    {
+      "id": "john-calvin",
+      "title": "Calvin's Commentaries",
+      "author": "John Calvin",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-commentary",
+        "commentary": "john-calvin"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "John Calvin's Commentaries, public domain.",
+      "visibility": "public",
+      "shelf": "commentaries",
+      "section": "English",
+      "layout": "commentary",
+      "split": "whole",
+      "status": "planned",
+      "note": "Volume experiment candidate (plan Phase 5)."
+    },
+    {
+      "id": "john-gill",
+      "title": "Gill's Exposition of the Bible",
+      "author": "John Gill",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-commentary",
+        "commentary": "john-gill"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "John Gill's Exposition of the Old and New Testaments, public domain.",
+      "visibility": "public",
+      "shelf": "commentaries",
+      "section": "English",
+      "layout": "commentary",
+      "split": "whole",
+      "status": "planned",
+      "note": "Volume experiment candidate (plan Phase 5)."
+    },
+    {
+      "id": "barnes",
+      "title": "Barnes' Notes on the New Testament",
+      "author": "Albert Barnes",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-commentary",
+        "commentary": "barnes"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "Albert Barnes' Notes on the New Testament, public domain.",
+      "visibility": "public",
+      "shelf": "commentaries",
+      "section": "English",
+      "layout": "commentary",
+      "split": "whole",
+      "status": "planned"
+    },
+    {
+      "id": "adam-clarke",
+      "title": "Adam Clarke's Commentary",
+      "author": "Adam Clarke",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "helloao-commentary",
+        "commentary": "adam-clarke"
+      },
+      "license": {
+        "id": "public-domain",
+        "status": "public-domain"
+      },
+      "attribution": "Adam Clarke's Commentary on the Bible, public domain.",
+      "visibility": "public",
+      "shelf": "commentaries",
+      "section": "English",
+      "layout": "commentary",
+      "split": "whole",
+      "status": "planned"
+    },
+    {
+      "id": "ESV",
+      "title": "English Standard Version",
+      "author": "Crossway",
+      "language": "en",
+      "script": "Latn",
+      "direction": "ltr",
+      "source": {
+        "reader": "none",
+        "note": "Live from Crossway with the reader's own API key."
+      },
+      "license": {
+        "id": "copyrighted",
+        "status": "copyrighted"
+      },
+      "attribution": "",
+      "visibility": "excluded",
+      "shelf": "bibles",
+      "section": "English",
+      "layout": "bible-english",
+      "status": "excluded"
+    },
+    {
+      "id": "SEFARIA",
+      "title": "Sefaria Hebrew Tanakh",
+      "author": "",
+      "language": "he",
+      "script": "Hebr",
+      "direction": "rtl",
+      "source": {
+        "reader": "none"
+      },
+      "license": {
+        "id": "unverified",
+        "status": "unverified"
+      },
+      "attribution": "",
+      "visibility": "excluded",
+      "shelf": "bibles",
+      "section": "Hebrew",
+      "layout": "bible-rtl",
+      "status": "excluded"
+    },
+    {
+      "id": "GETBIBLE",
+      "title": "GetBible Modern Hebrew",
+      "author": "",
+      "language": "he",
+      "script": "Hebr",
+      "direction": "rtl",
+      "source": {
+        "reader": "none"
+      },
+      "license": {
+        "id": "unverified",
+        "status": "unverified"
+      },
+      "attribution": "",
+      "visibility": "excluded",
+      "shelf": "bibles",
+      "section": "Hebrew",
+      "layout": "bible-rtl",
+      "status": "excluded"
+    }
+  ]
+}

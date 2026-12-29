@@ -1,0 +1,25 @@
+{
+  "books": [
+    {
+      "id": "BSB",
+      "output": "starter/holy-bible-bsb.pdf",
+      "bytes": 6237885,
+      "pages": 3769,
+      "sha256": "4251c706c838bd31ecdf3bc6900867aab5a22b3112a62676f413fd80c3910864"
+    },
+    {
+      "id": "WEB",
+      "output": "starter/holy-bible-web.pdf",
+      "bytes": 5856987,
+      "pages": 3474,
+      "sha256": "8478e1d59b05e88039e0995c7e95f20a7f992dbd9bf64f71b67b417385a5a752"
+    },
+    {
+      "id": "ARBVDV",
+      "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf",
+      "bytes": 98612,
+      "pages": 11,
+      "sha256": "a70f88c734d3779bd84e63f15bedd1929590e23078be09b1bae0d4a258ceec30"
+    }
+  ]
+}
