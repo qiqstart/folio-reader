@@ -154,6 +154,8 @@ def english_spec(entry: dict) -> dict:
         "cover_attr": cover["attr"],
         "pdf_title": cover["pdfTitle"],
         "pdf_author": cover["pdfAuthor"],
+        "labels": cover.get("labels", {}),
+        "chapter_heading_keep_lines": bool(cover.get("chapterHeadingKeepLines")),
     }
 
 
@@ -213,7 +215,11 @@ def build_entry(entry: dict, out_path: Path) -> tuple[int, int]:
     if layout == "bible-english" and entry["source"].get("reader") == "helloao-bible":
         import bible_pdf
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        return bible_pdf.build_bible_pdf(out_path, english_spec(entry))
+        result = bible_pdf.build_bible_pdf(out_path, english_spec(entry))
+        if entry.get("cover", {}).get("fixOutlinePages"):
+            n = bible_pdf.fix_outline_pages(out_path)
+            print(f"  [{entry['id']}] outline entries moved to their heading page: {n}")
+        return result
     if layout == "bible-rtl" and entry["source"].get("reader") in ("helloao-bible", "bundled-bible"):
         import rtl_bible_pdf
         out_path.parent.mkdir(parents=True, exist_ok=True)

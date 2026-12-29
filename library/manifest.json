@@ -319,26 +319,44 @@
     },
     {
       "id": "SPARV1909",
-      "title": "Reina-Valera 1909",
-      "author": "",
+      "title": "Santa Biblia — Reina-Valera 1909",
+      "author": "Reina-Valera 1909",
       "language": "es",
       "script": "Latn",
       "direction": "ltr",
       "source": {
         "reader": "helloao-bible",
-        "translation": "spa_r09"
+        "translation": "spa_r09",
+        "maxOrder": 66
       },
       "license": {
         "id": "public-domain",
         "status": "public-domain",
         "url": "https://ebible.org/Scriptures/details.php?id=spaRV1909"
       },
-      "attribution": "Reina-Valera 1909, public domain.",
+      "attribution": "Reina-Valera 1909 (Santa Biblia), public domain. Source: eBible.org (spaRV1909) via Free Use Bible API (bible.helloao.org).",
       "visibility": "public",
       "shelf": "bibles",
       "section": "Spanish",
       "layout": "bible-english",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/santa-biblia-rv1909.pdf",
+      "cover": {
+        "sub": "Reina-Valera 1909",
+        "attr": "Reina-Valera 1909 · Dominio público (Public Domain).<br/>Text from eBible.org (spaRV1909) via Free Use Bible API (bible.helloao.org).<br/>Typeset for Folio Reader.",
+        "pdfTitle": "Santa Biblia — Reina-Valera 1909",
+        "pdfAuthor": "Reina-Valera 1909",
+        "labels": {
+          "cover_title": "LA SANTA BIBLIA",
+          "cover_kicker": "Antiguo y Nuevo Testamento · 66 libros",
+          "ot": "Antiguo Testamento",
+          "nt": "Nuevo Testamento",
+          "chapter": "Capítulo",
+          "psalm": "Salmo"
+        },
+        "fixOutlinePages": true,
+        "chapterHeadingKeepLines": true
+      }
     },
     {
       "id": "CUVS",
