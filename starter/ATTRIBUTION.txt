@@ -37,3 +37,28 @@ library/pdfs/greek-nt-tagnt.pdf
   Attribution: STEPBible (https://www.STEPBible.org), Tyndale House, Cambridge.
   Source: Study Engine bundled canon (TAGNT).
   Font: Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerif.txt).
+
+library/pdfs/hebrew-ot-wlc.pdf
+  Hebrew Old Testament — Westminster Leningrad Codex (OSHB, 39 books, pointed with cantillation).
+  License: Public Domain.
+  Source: Study Engine bundled canon (OSHB).
+  Fonts: Noto Serif Hebrew and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).
+
+library/pdfs/hebrew-ot-tahot.pdf
+  Hebrew Old Testament — STEPBible Translators Amalgamated Hebrew OT (TAHOT, 39 books).
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  Attribution: STEPBible (https://www.STEPBible.org), Tyndale House, Cambridge.
+  Source: Study Engine bundled canon (TAHOT).
+  Fonts: Noto Serif Hebrew and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).
+
+library/pdfs/hebrew-bible-modern.pdf
+  Modern Hebrew Bible (66 books, unpointed).
+  License: Public Domain.
+  Source: Study Engine bundled canon (HEBMOD).
+  Fonts: Noto Serif Hebrew and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).
+
+library/pdfs/hebrew-nt-salkinson-ginsburg.pdf
+  Hebrew New Testament — Salkinson–Ginsburg (1886, 27 books, pointed).
+  License: Public Domain.
+  Source: Study Engine bundled canon (HEBSG).
+  Fonts: Noto Serif Hebrew and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).

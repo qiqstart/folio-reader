@@ -80,7 +80,17 @@
       "shelf": "bibles",
       "section": "Greek & Hebrew originals",
       "layout": "bible-rtl",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/hebrew-ot-wlc.pdf",
+      "cover": {
+        "title": "תנ״ך — כתר לנינגרד",
+        "sub": "Westminster Leningrad Codex (OSHB)",
+        "attr": "Westminster Leningrad Codex (Open Scriptures Hebrew Bible, OSHB) · Public Domain.<br/>Pointed Hebrew Old Testament with cantillation marks.<br/>Text via Study Engine bundled canon (OSHB).<br/>Typeset for Folio Reader with Noto Serif Hebrew (SIL OFL 1.1).",
+        "pdfTitle": "Hebrew Old Testament (Westminster Leningrad Codex)",
+        "pdfAuthor": "Open Scriptures Hebrew Bible",
+        "chapterPrefix": "פרק",
+        "psalmPrefix": "מזמור"
+      }
     },
     {
       "id": "TAHOT",
@@ -103,7 +113,17 @@
       "shelf": "bibles",
       "section": "Greek & Hebrew originals",
       "layout": "bible-rtl",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/hebrew-ot-tahot.pdf",
+      "cover": {
+        "title": "תנ״ך — STEPBible TAHOT",
+        "sub": "Translators Amalgamated Hebrew OT (STEPBible)",
+        "attr": "STEPBible Translators Amalgamated Hebrew OT (TAHOT) · CC BY 4.0.<br/>Created by STEPBible (www.STEPBible.org), Tyndale House, Cambridge.<br/>Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).<br/>Text via Study Engine bundled canon (TAHOT). Typeset for Folio Reader with Noto Serif Hebrew (SIL OFL 1.1).",
+        "pdfTitle": "Hebrew Old Testament (STEPBible TAHOT)",
+        "pdfAuthor": "STEPBible / Tyndale House",
+        "chapterPrefix": "פרק",
+        "psalmPrefix": "מזמור"
+      }
     },
     {
       "id": "BYZ",
@@ -188,7 +208,21 @@
       "shelf": "bibles",
       "section": "Hebrew",
       "layout": "bible-rtl",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/hebrew-bible-modern.pdf",
+      "cover": {
+        "title": "התנ״ך והברית החדשה",
+        "sub": "Modern Hebrew Bible",
+        "attr": "Modern Hebrew Bible (Old and New Testaments, 66 books) · Public Domain.<br/>Text via Study Engine bundled canon (HEBMOD).<br/>Typeset for Folio Reader with Noto Serif Hebrew (SIL OFL 1.1).",
+        "pdfTitle": "Modern Hebrew Bible",
+        "pdfAuthor": "Modern Hebrew Bible",
+        "testaments": {
+          "OT": "תנ״ך",
+          "NT": "הברית החדשה"
+        },
+        "chapterPrefix": "פרק",
+        "psalmPrefix": "מזמור"
+      }
     },
     {
       "id": "HEBSG",
@@ -210,7 +244,17 @@
       "shelf": "bibles",
       "section": "Hebrew",
       "layout": "bible-rtl",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/hebrew-nt-salkinson-ginsburg.pdf",
+      "cover": {
+        "title": "הברית החדשה",
+        "sub": "Salkinson–Ginsburg Hebrew New Testament",
+        "attr": "Salkinson–Ginsburg Hebrew New Testament (1886, pointed, 27 books) · Public Domain.<br/>Translated by Isaac Edward Salkinson and Christian David Ginsburg.<br/>Text via Study Engine bundled canon (HEBSG).<br/>Typeset for Folio Reader with Noto Serif Hebrew (SIL OFL 1.1).",
+        "pdfTitle": "Hebrew New Testament (Salkinson–Ginsburg)",
+        "pdfAuthor": "Salkinson–Ginsburg",
+        "chapterPrefix": "פרק",
+        "psalmPrefix": "מזמור"
+      }
     },
     {
       "id": "HEBLB",
