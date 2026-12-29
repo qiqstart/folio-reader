@@ -16,10 +16,10 @@
     },
     {
       "id": "ARBVDV",
-      "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf",
-      "bytes": 98612,
-      "pages": 11,
-      "sha256": "a70f88c734d3779bd84e63f15bedd1929590e23078be09b1bae0d4a258ceec30"
+      "output": "library/pdfs/holy-bible-arabic-vdv.pdf",
+      "bytes": 28492348,
+      "pages": 3060,
+      "sha256": "40d26c2f1d9fbd800a740ea8c180a60f75e54757eb0c26519abd1d44e508084b"
     }
   ]
 }
