@@ -146,3 +146,40 @@ class HebrewPipelineTests(unittest.TestCase):
         # Private Hebrew Living NT must stay private
         self.assertEqual(build.gate(by_id["HEBLB"], private_mode=False), "skip")
         self.assertEqual(build.gate(by_id["HEBLB"], private_mode=True), "private")
+
+
+class SpanishBibleTests(unittest.TestCase):
+    def setUp(self):
+        self.data = build.load_manifest()
+        self.by_id = {b["id"]: b for b in self.data["books"]}
+
+    def test_reina_valera_1909_manifest(self):
+        es = self.by_id["SPARV1909"]
+        self.assertEqual(build.gate(es), "public")
+        self.assertEqual(es["source"]["translation"], "spa_r09")
+        self.assertEqual(es["status"], "built")
+        self.assertEqual(es["section"], "Spanish")
+        self.assertEqual(es["output"], "library/pdfs/santa-biblia-rv1909.pdf")
+        self.assertFalse(es["output"].startswith("starter/"), "opt-in, not seeded")
+        self.assertEqual(es["cover"]["labels"]["psalm"], "Salmo")
+
+    def test_spanish_characters_survive_winansi(self):
+        try:
+            import reportlab  # noqa: F401
+        except ImportError:
+            self.skipTest("reportlab not installed")
+        sys.path.insert(0, str(HERE))
+        import bible_pdf
+        sample = "¿Quién subirá al monte de Jehová? ¡Ay Señor! ñ Ñ á é í ó ú ü â ê î ô û"
+        self.assertEqual(bible_pdf.sanitize_winansi(sample), sample)
+
+    def test_default_labels_keep_english_output(self):
+        try:
+            import reportlab  # noqa: F401
+        except ImportError:
+            self.skipTest("reportlab not installed")
+        sys.path.insert(0, str(HERE))
+        import bible_pdf
+        self.assertEqual(bible_pdf.DEFAULT_LABELS["cover_title"], "THE HOLY BIBLE")
+        self.assertEqual(bible_pdf.DEFAULT_LABELS["chapter"], "Chapter")
+        self.assertNotIn("labels", bible_pdf.BSB_SPEC)

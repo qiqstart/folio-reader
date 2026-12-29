@@ -62,3 +62,10 @@ library/pdfs/hebrew-nt-salkinson-ginsburg.pdf
   License: Public Domain.
   Source: Study Engine bundled canon (HEBSG).
   Fonts: Noto Serif Hebrew and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).
+
+library/pdfs/santa-biblia-rv1909.pdf
+  Santa Biblia — Reina-Valera 1909 (66 books).
+  License: Public Domain.
+  Source: eBible.org (https://ebible.org/Scriptures/details.php?id=spaRV1909) via Free Use Bible API (https://bible.helloao.org, translation spa_r09).
+  Fonts: built-in PDF Times (WinAnsi), which covers Spanish accents and ¿ ¡ ñ.
+  Built by: scripts/library/build.py from library/manifest.json

@@ -27,6 +27,7 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import (
     BaseDocTemplate,
+    CondPageBreak,
     Frame,
     NextPageTemplate,
     PageBreak,
@@ -54,6 +55,17 @@ BSB_SPEC = {
     "pdf_title": "The Holy Bible (BSB)",
     "pdf_author": "Berean Standard Bible",
 }
+# Page labels. English defaults reproduce the BSB/WEB output exactly; a spec may
+# override any of them (e.g. Spanish: "LA SANTA BIBLIA", "Capítulo", "Salmo").
+DEFAULT_LABELS = {
+    "cover_title": "THE HOLY BIBLE",
+    "cover_kicker": "Old and New Testaments · Complete 66 Books",
+    "ot": "Old Testament",
+    "nt": "New Testament",
+    "chapter": "Chapter",
+    "psalm": "Psalm",
+}
+
 CACHE_ROOT = Path("/tmp/folio-library-cache")
 SPURGEON_DIR = Path("/tmp/chspurgeon-mae")
 
@@ -297,6 +309,7 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
     tag = spec["tag"]
     books, chapters = download_all(spec["translation"], CACHE_ROOT / spec["cache"], spec.get("max_order"))
     t0 = time.time()
+    labels = {**DEFAULT_LABELS, **spec.get("labels", {})}
 
     # Styles — larger readable 13.5pt serif body with 18.5pt leading
     st_cover_kicker = ParagraphStyle(
@@ -365,6 +378,14 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
         ),
     }
 
+    if spec.get("chapter_heading_keep_lines"):
+        # Sources with one paragraph per chapter (e.g. Reina-Valera 1909) make each
+        # chapter a single tall paragraph. keepWithNext would then move the heading
+        # to the next page whenever that whole paragraph does not fit, leaving the
+        # book title alone and every chapter at the top of a page. Instead, keep the
+        # heading with the first few lines using a conditional page break.
+        st_chapter.keepWithNext = 0
+
     def verse_num_markup(num: int) -> str:
         return f'<super><font size="8.5" name="Times-Bold" color="#6b5d4d">{num}</font></super>&nbsp;'
 
@@ -372,11 +393,11 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
 
     # --- Cover / Title Page ---
     story.append(Spacer(1, 130))
-    story.append(Paragraph("THE HOLY BIBLE", st_cover_title))
+    story.append(Paragraph(esc(labels["cover_title"]), st_cover_title))
     story.append(Paragraph(spec["cover_sub"], st_cover_sub))
     story.append(ThinRule(PAGE_W - MARGIN_L - MARGIN_R))
     story.append(Spacer(1, 14))
-    story.append(Paragraph("Old and New Testaments · Complete 66 Books", st_cover_kicker))
+    story.append(Paragraph(esc(labels["cover_kicker"]), st_cover_kicker))
     story.append(Spacer(1, 160))
     story.append(Paragraph(spec["cover_attr"], st_cover_attr))
     story.append(NextPageTemplate("body"))
@@ -396,15 +417,15 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
 
         if not ot_done and not is_nt:
             ot_done = True
-            story.append(Marker(header="Old Testament", bookmark=("testament-ot", "Old Testament", 0)))
-            story.append(Paragraph("OLD TESTAMENT", st_testament))
+            story.append(Marker(header=labels["ot"], bookmark=("testament-ot", labels["ot"], 0)))
+            story.append(Paragraph(esc(labels["ot"].upper()), st_testament))
             story.append(ThinRule(PAGE_W - MARGIN_L - MARGIN_R))
             story.append(PageBreak())
         elif not nt_done and is_nt:
             nt_done = True
             story.append(PageBreak())
-            story.append(Marker(header="New Testament", bookmark=("testament-nt", "New Testament", 0)))
-            story.append(Paragraph("NEW TESTAMENT", st_testament))
+            story.append(Marker(header=labels["nt"], bookmark=("testament-nt", labels["nt"], 0)))
+            story.append(Paragraph(esc(labels["nt"].upper()), st_testament))
             story.append(ThinRule(PAGE_W - MARGIN_L - MARGIN_R))
             story.append(PageBreak())
         else:
@@ -419,10 +440,12 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
             ch_data = chapters[(bid, ch_num)]
             ch_content = ch_data["chapter"]["content"]
 
-            ch_label = f"Psalm {ch_num}" if bid == "PSA" else (f"Chapter {ch_num}" if num_ch > 1 else "")
-            bm = (f"psa-{ch_num}", f"Psalm {ch_num}", 2) if (bid == "PSA" and ch_num in PSALM_LANDMARKS) else None
+            ch_label = f'{labels["psalm"]} {ch_num}' if bid == "PSA" else (f'{labels["chapter"]} {ch_num}' if num_ch > 1 else "")
+            bm = (f"psa-{ch_num}", f'{labels["psalm"]} {ch_num}', 2) if (bid == "PSA" and ch_num in PSALM_LANDMARKS) else None
             story.append(Marker(header=f"{bname} {ch_num}", bookmark=bm))
             if ch_label:
+                if spec.get("chapter_heading_keep_lines"):
+                    story.append(CondPageBreak(st_chapter.leading + 4 + 3 * st_prose.leading))
                 story.append(Paragraph(esc(ch_label), st_chapter))
 
             prose_buf: list[str] = []
@@ -545,3 +568,40 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
     return doc.page, out_path.stat().st_size
 
 
+
+
+def fix_outline_pages(pdf_path: Path) -> int:
+    """Point each outline entry at the page where its title is printed.
+
+    ReportLab records a zero-height Marker bookmark on the current page, but a
+    heading that does not fit at the bottom of that page moves to the next one,
+    so some bookmarks (Psalm landmarks) can land one page early. Entries whose
+    title is not on the target page but is on the next page are moved there.
+    Returns the number of entries corrected. Needs PyMuPDF.
+    """
+    import pymupdf
+
+    doc = pymupdf.open(str(pdf_path))
+    toc = doc.get_toc()
+    fixed = 0
+    new_toc = []
+    for lvl, title, pg in toc:
+        def has(i: int) -> bool:
+            if i < 1 or i > doc.page_count:
+                return False
+            text = doc[i - 1].get_text()
+            return title in text or title.upper() in text
+
+        if not has(pg) and has(pg + 1):
+            pg = pg + 1
+            fixed += 1
+        new_toc.append([lvl, title, pg])
+    if fixed:
+        doc.set_toc(new_toc)
+        tmp = pdf_path.with_suffix(".fixed.pdf")
+        doc.save(str(tmp), garbage=1, deflate=True)
+        doc.close()
+        tmp.replace(pdf_path)
+    else:
+        doc.close()
+    return fixed

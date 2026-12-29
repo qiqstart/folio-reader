@@ -62,6 +62,13 @@
       "bytes": 28492348,
       "pages": 3060,
       "sha256": "40d26c2f1d9fbd800a740ea8c180a60f75e54757eb0c26519abd1d44e508084b"
+    },
+    {
+      "id": "SPARV1909",
+      "output": "library/pdfs/santa-biblia-rv1909.pdf",
+      "bytes": 5250614,
+      "pages": 2769,
+      "sha256": "00f742995747710bb544eefb1d09ec4527b0dbeb1046db54f75897e1f114b130"
     }
   ]
 }
