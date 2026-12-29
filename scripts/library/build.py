@@ -192,6 +192,23 @@ def greek_spec(entry: dict) -> dict:
     }
 
 
+def cjk_spec(entry: dict) -> dict:
+    src = entry["source"]
+    cover = entry.get("cover", {})
+    return {
+        "tag": entry["id"],
+        "translation": src["translation"],
+        "max_order": src.get("maxOrder", 66),
+        "lang": entry["language"],
+        "font": "TC" if entry.get("script") == "Hant" else "SC",
+        "cover_sub": cover["sub"],
+        "cover_attr_html": cover["attr"],
+        "pdf_title": cover["pdfTitle"],
+        "pdf_author": cover["pdfAuthor"],
+        "labels": cover["labels"],
+    }
+
+
 def build_entry(entry: dict, out_path: Path) -> tuple[int, int]:
     sys.path.insert(0, str(HERE))
     layout = entry.get("layout")
@@ -207,6 +224,10 @@ def build_entry(entry: dict, out_path: Path) -> tuple[int, int]:
         import rtl_bible_pdf
         out_path.parent.mkdir(parents=True, exist_ok=True)
         return rtl_bible_pdf.build_rtl_bible_pdf(out_path, rtl_spec(entry))
+    if layout == "bible-cjk" and entry["source"].get("reader") == "helloao-bible":
+        import cjk_bible_pdf
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        return cjk_bible_pdf.build_cjk_bible_pdf(out_path, cjk_spec(entry))
     if layout == "bible-greek" and entry["source"].get("reader") == "bundled-bible":
         import greek_bible_pdf
         out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -69,3 +69,15 @@ library/pdfs/santa-biblia-rv1909.pdf
   Source: eBible.org (https://ebible.org/Scriptures/details.php?id=spaRV1909) via Free Use Bible API (https://bible.helloao.org, translation spa_r09).
   Fonts: built-in PDF Times (WinAnsi), which covers Spanish accents and ¿ ¡ ñ.
   Built by: scripts/library/build.py from library/manifest.json
+
+library/pdfs/chinese-union-simplified.pdf
+  Chinese Union Version, simplified (新标点和合本, 1919, 66 books).
+  License: Public Domain (https://ebible.org/Scriptures/details.php?id=cmn-cu89s).
+  Source: eBible.org (cmn-cu89s) via Free Use Bible API (https://bible.helloao.org, translation cmn_cu1).
+  Fonts: Noto Serif CJK SC (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerifCJK.txt).
+
+library/pdfs/chinese-union-traditional.pdf
+  Chinese Union Version, traditional (新標點和合本, 1919, 66 books).
+  License: Public Domain (https://ebible.org/Scriptures/details.php?id=cmn-cu89t).
+  Source: eBible.org (cmn-cu89t) via Free Use Bible API (https://bible.helloao.org, translation cmn_cuv).
+  Fonts: Noto Serif CJK TC (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerifCJK.txt).
