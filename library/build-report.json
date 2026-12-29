@@ -17,16 +17,16 @@
     {
       "id": "BYZ",
       "output": "library/pdfs/greek-nt-byz.pdf",
-      "bytes": 1963396,
-      "pages": 934,
-      "sha256": "6fefa2a555b09ad6c9a01f891d1ee31b8fcd8074661ee16fca3044b31be45416"
+      "bytes": 1959167,
+      "pages": 893,
+      "sha256": "123ee41bea4748f169928b22357b3acaa2db712938b043e7438cb83cc548c132"
     },
     {
       "id": "TAGNT",
       "output": "library/pdfs/greek-nt-tagnt.pdf",
-      "bytes": 1925650,
-      "pages": 917,
-      "sha256": "734d756287bf17597cc1f5db403b1dca3c2acb58d389723c50509ee7805cb904"
+      "bytes": 1916036,
+      "pages": 871,
+      "sha256": "cec984223791dc416d7befaac3d503d17eaf3934c009ee41d921e943056c3cad"
     },
     {
       "id": "ARBVDV",
