@@ -15,6 +15,20 @@
       "sha256": "8478e1d59b05e88039e0995c7e95f20a7f992dbd9bf64f71b67b417385a5a752"
     },
     {
+      "id": "BYZ",
+      "output": "library/pdfs/greek-nt-byz.pdf",
+      "bytes": 1959167,
+      "pages": 893,
+      "sha256": "123ee41bea4748f169928b22357b3acaa2db712938b043e7438cb83cc548c132"
+    },
+    {
+      "id": "TAGNT",
+      "output": "library/pdfs/greek-nt-tagnt.pdf",
+      "bytes": 1916036,
+      "pages": 871,
+      "sha256": "cec984223791dc416d7befaac3d503d17eaf3934c009ee41d921e943056c3cad"
+    },
+    {
       "id": "ARBVDV",
       "output": "library/pdfs/holy-bible-arabic-vdv.pdf",
       "bytes": 28492348,
