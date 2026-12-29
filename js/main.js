@@ -1300,15 +1300,10 @@ class App {
   async fetchBook(row, { step, signal }) {
     const { fetchRow, sourceOf } = await import('./catalogue.js');
     const file = await fetchRow(row, { step: (p) => step(p * 0.8), signal });
-    let shelfId = this.shelf.mode === 'case' ? this.shelf.row.shelfId : null;
-    if (row.shelf) {
-      const resolved = ensureStarterShelves(this).get(row.shelf);
-      if (resolved) shelfId = resolved.id;
-    }
-    const sectionFor = row.section ? () => row.section : null;
+    const shelfId = this.shelf.mode === 'case' ? this.shelf.row.shelfId : null;
     let res = null;
     await this.queueImport(1, async () => {
-      res = await this.takeFiles([file], shelfId, { source: sourceOf(row), title: row.title, author: row.author, sure: /^(?:archive|gutenberg|standard|folio)$/.test(row.lib), rtl: !!row.rtl, sectionFor, step: (p) => step(0.8 + 0.2 * p) });
+      res = await this.takeFiles([file], shelfId, { source: sourceOf(row), title: row.title, author: row.author, sure: /^(?:archive|gutenberg|standard)$/.test(row.lib), rtl: !!row.rtl, step: (p) => step(0.8 + 0.2 * p) });
     });
     if (res && res.failed.length) throw Object.assign(new Error('import'), { status: 'cannot be read' });
     return res && (res.added[0] || (res.known[0] && res.known[0].meta));
@@ -1320,7 +1315,7 @@ class App {
       files,
       this.metas,
       (i, n, name) => (about ? about.step((i + 0.5) / n) : this.ui.toast(name, 60000, (i + 0.5) / n)),
-      { about, shelf: s ? s.id : null, shelfName: s ? s.name : null, sectionFor: about && about.sectionFor ? about.sectionFor : null, order: this.sort === 'manual' ? Math.max(0, ...this.metas.map((m) => m.order || 0)) + 1024 : null },
+      { about, shelf: s ? s.id : null, shelfName: s ? s.name : null, order: this.sort === 'manual' ? Math.max(0, ...this.metas.map((m) => m.order || 0)) + 1024 : null },
     );
     this.importDone({ added: res.added.length, skipped: res.skipped.length, failed: res.failed }, 2200);
     if (res.added.length && !this.reader.isOpen) {
@@ -1403,3 +1398,463 @@ class App {
     });
 
     // drag & drop
+    let dragDepth = 0;
+    const drop = document.getElementById('drop');
+    window.addEventListener('dragenter', (e) => {
+      if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
+      dragDepth++;
+      drop.hidden = false;
+    });
+    window.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) drop.hidden = true;
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      drop.hidden = true;
+      const files = [...(e.dataTransfer?.files || [])];
+      const items = e.dataTransfer?.items;
+      // a dropped folder becomes a shelf (the entries must be taken while the event lasts)
+      const walk = items && items.length && items[0].webkitGetAsEntry ? filesFromDrop(items) : null;
+      if (walk)
+        walk
+          .then(({ pairs, hasFolder }) => {
+            if (!hasFolder) return files.length && this.addFiles(files);
+            const paths = new Map(pairs);
+            return this.addFolder(
+              pairs.map((p) => p[0]),
+              (f) => paths.get(f),
+            );
+          })
+          .catch(() => files.length && this.addFiles(files));
+      else if (files.length) this.addFiles(files);
+    });
+  }
+
+  ndc(x, y) {
+    return new THREE.Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1);
+  }
+
+  onPointerDown(e) {
+    if (this.reader.isOpen && this.ui.chromeHidden && (e.clientY < 70 || e.clientY > this.height - 90) && !this.reader.hitBook(e.clientX, e.clientY) && !this.reader.pickFlag(e.clientX, e.clientY)) {
+      this.ui.pokeChrome(); // a touch at the top or bottom edge brings the bars back (but a page's corner is there to be taken hold of)
+      this.woke = true; // (it only shows them: the button that is there now isn't meant by it)
+      return;
+    }
+    try {
+      this.canvas.setPointerCapture?.(e.pointerId);
+    } catch {
+      /* a pointer the browser no longer tracks: carry on without capture */
+    }
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    const beside = this.ui.panelMode && e.pointerType !== 'mouse'; // (a tap beside a panel closes it, and turns nothing)
+    if (beside) this.ui.closePanel();
+    // a touch beside a popover closes it, and does nothing else (but a pen that comes down writes at once, if it's more than a tap)
+    const shut = this.ui.closePopovers();
+    if (shut && !(this.reader.isOpen && this.reader.tool && e.pointerType === 'pen')) return;
+    this.reader.tapOnly = shut;
+    if (this.lens) {
+      // two fingers move and zoom the page, glass or not
+      const l = this.lens;
+      this.lens = null;
+      this.reader.pointerDown({ pointerId: l.id, pointerType: 'touch', clientX: l.x, clientY: l.y, timeStamp: e.timeStamp });
+    } else if (this.magnifier.enabled && this.reader.isOpen && e.pointerType === 'touch' && !this.reader.tool && !this.reader.pointers.size) {
+      // take hold of it where the finger is; anywhere else, it comes to the finger
+      const m = this.magnifier;
+      const on = m.holds(e.clientX, e.clientY);
+      this.lens = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), x: e.clientX, y: e.clientY, dx: on ? m.target.x - e.clientX : 0, dy: on ? m.target.y - e.clientY : -70 };
+      m.point(e.clientX + this.lens.dx, e.clientY + this.lens.dy);
+      this.invalidate();
+      return;
+    }
+    if (this.reader.isOpen) {
+      this.reader.pointerDown(e);
+      if (beside && this.reader.gesture) this.reader.gesture.quiet = true;
+      return;
+    }
+    const sp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, type: e.pointerType, axis: null, lift: false };
+    this.shelfPointer = sp;
+    // press and hold a book to lift it and carry it to a new place
+    clearTimeout(this.liftTimer);
+    this.liftTimer = setTimeout(() => {
+      if (this.shelfPointer !== sp || sp.moved || this.reader.isOpen) return;
+      const hit = this.shelf.pick(this.ndc(sp.x0, sp.y0));
+      if (!hit || !hit.entry || hit.entry.row !== this.shelf.r) return;
+      if (this.shelf.liftStart(hit.entry, sp.x0)) {
+        sp.lift = true;
+        navigator.vibrate && navigator.vibrate(8);
+      }
+    }, this.liftMs || 430);
+  }
+
+  onPointerMove(e) {
+    if (this.reader.isOpen && e.pointerType === 'mouse' && !e.buttons) {
+      // the mouse near the top or the bottom brings the bars; while you're close to the text, only right at the edge, and if it stays
+      const { near } = this.reader;
+      clearTimeout(this.edgeT);
+      if (e.clientY < (near ? 60 : 80) || e.clientY > this.height - (near ? 60 : 110)) {
+        // (with a tool in hand it may be on its way to the tool that waits there, to put it back: the tray stays away from under it)
+        const tool = this.reader.tool && this.ui.chromeHidden && e.clientY > this.height / 2;
+        if (tool && Math.abs(e.clientX - this.width / 2) < 100) clearTimeout(this.edgeT);
+        else if ((near || tool) && this.ui.chromeHidden) this.edgeT = setTimeout(() => this.reader.isOpen && this.ui.pokeChrome(), 200);
+        else this.ui.pokeChrome();
+      }
+    }
+    if (this.magnifier.enabled && this.reader.isOpen) {
+      if (this.lens && this.lens.id === e.pointerId) {
+        this.magnifier.point(e.clientX + this.lens.dx, e.clientY + this.lens.dy);
+        this.lens.x = e.clientX;
+        this.lens.y = e.clientY;
+        this.invalidate();
+        return;
+      }
+      if (e.pointerType === 'mouse') {
+        this.magnifier.point(e.clientX, e.clientY);
+        this.invalidate();
+      }
+    }
+    if (this.reader.isOpen) {
+      this.reader.pointerMove(e);
+      return;
+    }
+    const sp = this.shelfPointer;
+    if (sp && sp.id === e.pointerId) {
+      const dx = e.clientX - sp.x0;
+      const dy = e.clientY - sp.y0;
+      const now = performance.now();
+      const dt = Math.max(1, now - sp.lt);
+      sp.vx = sp.vx * 0.5 + (((e.clientX - sp.lx) / dt) * 1000) * 0.5;
+      sp.vy = sp.vy * 0.5 + (((e.clientY - sp.ly) / dt) * 1000) * 0.5;
+      sp.lx = e.clientX;
+      sp.ly = e.clientY;
+      sp.lt = now;
+      if (sp.lift) {
+        this.shelf.liftMove(e.clientX);
+        return;
+      }
+      if (!sp.moved && Math.hypot(dx, dy) > 6) {
+        sp.moved = true;
+        clearTimeout(this.liftTimer);
+        this.clearPeek();
+        // up and down moves between the bookcase's shelves; sideways browses
+        sp.axis = this.shelf.mode === 'case' && Math.abs(dy) > Math.abs(dx) * 1.2 ? 'y' : 'x';
+        if (sp.axis === 'y') this.shelf.rowDragStart();
+        else this.shelf.dragStart();
+      }
+      if (sp.moved) {
+        if (sp.axis === 'y') this.shelf.rowDragMove(dy);
+        else this.shelf.dragMove(dx);
+      }
+      return;
+    }
+    if (e.pointerType === 'mouse' && !e.buttons) this.shelfHover(e.clientX, e.clientY);
+  }
+
+  onPointerUp(e) {
+    if (this.lens && this.lens.id === e.pointerId) {
+      const l = this.lens;
+      this.lens = null;
+      // (a tap still shows or hides the bars: there is no other way to them when the page fills the screen)
+      if (e.type !== 'pointercancel' && performance.now() - l.t0 < this.tapMs && Math.hypot(e.clientX - l.x0, e.clientY - l.y0) < 10) this.ui.toggleChrome();
+      return;
+    }
+    if (this.reader.isOpen) {
+      this.reader.pointerUp(e);
+      return;
+    }
+    const sp = this.shelfPointer;
+    if (!sp || sp.id !== e.pointerId) return;
+    this.shelfPointer = null;
+    clearTimeout(this.liftTimer);
+    if (sp.lift) {
+      this.placeLifted(this.shelf.liftEnd());
+      return;
+    }
+    if (sp.moved) {
+      const still = performance.now() - sp.lt > 80;
+      if (sp.axis === 'y') this.shelf.rowDragEnd(still ? 0 : sp.vy);
+      else this.shelf.dragEnd(still ? 0 : sp.vx);
+      return;
+    }
+    if (e.type === 'pointercancel') return;
+    // tap / click on the shelf: the face-out book opens; a spine is brought forward first; a section's label
+    // brings that section; a shelf's name plate opens the shelf's settings
+    // a flag on the face-out book: the first tap raises it, a second opens the book there
+    const fh = this.shelf.pickFlag(e.clientX, e.clientY);
+    if (fh) return void this.flagTap(fh, 'shelf');
+    this.clearPeek();
+    const hit = this.shelf.pick(this.ndc(e.clientX, e.clientY));
+    if (!hit) return;
+    if (hit.tab) return void this.shelf.select(hit.tab.section.from);
+    if (hit.plate) return void this.ui.openShelfPanel(hit.plate.row);
+    if (hit.entry.row !== this.shelf.r) {
+      // a book on another shelf of the bookcase: go there
+      this.shelf.selectById(hit.entry.meta.id);
+      return;
+    }
+    const i = this.shelf.entryIndex(hit.entry);
+    if (i === this.shelf.selected && Math.abs(hit.entry.yaw) < 0.3) this.openSelected();
+    else this.shelf.select(i);
+  }
+
+  /** A carried book was put down: give it its place in your own order. */
+  placeLifted(res) {
+    if (!res) return Promise.resolve();
+    let changed;
+    // on your own shelves a book can be carried into another section
+    const meta = res.entry.meta;
+    const newSection = res.section !== undefined && (meta.section || '') !== res.section;
+    if (newSection) meta.section = res.section || null;
+    if (this.sort !== 'manual') {
+      // from now on the shelf keeps the order you make; start from what it shows (with the move)
+      const shown = [];
+      for (const r of this.shelf.rows) for (const e of r.entries) shown.push(e.meta);
+      const rest = this.metas.filter((m) => !shown.includes(m));
+      changed = seedManualOrder([...shown, ...rest]);
+      this.sort = 'manual';
+      this.reverse = false;
+      setPref('sort', this.sort);
+      setPref('reverse', '0');
+      this.ui.setSortLabel(this.arrangeLabel());
+    } else {
+      res.entry.meta.order = orderBetween(res.prev && res.prev.meta, res.next && res.next.meta);
+      changed = [res.entry.meta];
+    }
+    if (newSection && !changed.includes(meta)) changed.push(meta);
+    this.titles.set(this.shelf.entries.map((x) => x.meta));
+    if (newSection) {
+      // a section may have emptied: stand the shelf again from the books
+      this.arrange(meta.id, { animate: true });
+    }
+    this.invalidate();
+    return store.putBooks(changed).catch((e) => console.warn('save order', e));
+  }
+
+  shelfHover(x, y) {
+    const hit = this.shelf.pickFlag(x, y) || this.shelf.pick(this.ndc(x, y));
+    this.canvas.style.cursor = hit ? 'pointer' : 'default';
+  }
+
+  onWheel(e) {
+    e.preventDefault();
+    if (this.reader.isOpen) {
+      this.reader.wheel(e);
+      return;
+    }
+    // in the bookcase, a vertical wheel moves between shelves (one shelf per gesture)
+    if (this.shelf.mode === 'case' && Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.5) {
+      const now = performance.now();
+      if (Math.abs(e.deltaY) > 4 && now - (this.rowWheelT || 0) > 380) this.shelf.stepRow(e.deltaY > 0 ? 1 : -1);
+      if (Math.abs(e.deltaY) > 4) this.rowWheelT = now;
+      return;
+    }
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    this.shelf.wheel(e.deltaMode === 1 ? d * 30 : d);
+  }
+
+  onKey(e) {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    // a button reached with Tab is pressed by Enter and Space (one that was clicked isn't in the way of either)
+    if ((e.key === 'Enter' || e.key === ' ') && this.tabbing && e.target.closest?.('button, a, summary, [role="button"]')) return;
+    if (this.reader.isOpen && !READING_KEYS.has(e.key)) this.ui.pokeChrome();
+    if (/^\d$/.test(e.key) && this.ui.popped?.id === 'goto') return void document.getElementById('goto-num').focus({ preventScroll: true }); // (a page's number: it goes into its field)
+    if (e.key === 'Escape') {
+      if (this.ui.escape()) return;
+      if (this.peek) return this.clearPeek();
+      if (this.magnifier.enabled && this.reader.isOpen) return this.toggleMagnifier();
+    }
+    if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f')) {
+      if (this.metas.length) this.ui.openSearch();
+      e.preventDefault();
+      return;
+    }
+    if (this.ui.panelMode) return; // (what lies behind an open panel isn't meant)
+    const plain = !e.ctrlKey && !e.metaKey;
+    if (plain && (e.key === 'l' || (e.key === 'c' && this.reader.isOpen))) {
+      this.ui.toggleLightPop();
+      e.preventDefault();
+      return;
+    }
+    if (this.reader.isOpen && this.reader.phase === 'closing' && (e.key === 'Enter' || e.key === ' ')) {
+      // (on its way back to the shelf: open again as soon as it's there)
+      this.pending = { id: this.reader.meta.id };
+      e.preventDefault();
+      return;
+    }
+    if (this.reader.isOpen) {
+      if (e.key === 'm') {
+        this.toggleMagnifier();
+        e.preventDefault();
+        return;
+      }
+      if (this.reader.key(e)) e.preventDefault();
+      return;
+    }
+    switch (e.key) {
+      case 'ArrowRight':
+        this.shelf.step(1);
+        e.preventDefault();
+        break;
+      case 'ArrowLeft':
+        this.shelf.step(-1);
+        e.preventDefault();
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        if (this.shelf.mode === 'case') {
+          this.shelf.stepRow(e.key === 'ArrowDown' ? 1 : -1);
+          e.preventDefault();
+        }
+        break;
+      case 'Enter':
+      case ' ':
+        this.openSelected();
+        e.preventDefault();
+        break;
+      case 'd':
+        this.ui.openDetails(this.currentMeta());
+        break;
+      case 'i':
+        this.ui.openIndex();
+        break;
+      case 'o':
+        if (e.metaKey || e.ctrlKey) {
+          e.preventDefault();
+          this.pickFiles();
+        }
+        break;
+    }
+  }
+
+  /** The candle (kept for scripts and old tests). */
+  get candle() {
+    return this.lighting.candle;
+  }
+  lightCandle(minutes) {
+    this.lighting.lightCandle(minutes);
+    this.ui.syncLight(this.lighting);
+  }
+
+  /** Debug/testing: step the simulation by `sec` seconds without waiting for frames. */
+  advance(sec, step = 1 / 60) {
+    const n = Math.max(1, Math.round(sec / step));
+    this.stepping = true; // (work that is spread over frames is done at once)
+    for (let i = 0; i < n; i++) {
+      const dt = sec / n;
+      this.clock += dt;
+      this.shelf.update(dt);
+      this.reader.update(dt, this.clock);
+      this.lighting.update(dt);
+      this.palette.update(dt, this.lighting.evening);
+    }
+    this.stepping = false;
+    this.invalidate();
+  }
+
+  /** The camera follows zoom and pan while you read. True if it moved. */
+  aim() {
+    const cam = this.camera;
+    const { isOpen, zoom, pan } = this.reader;
+    const z = isOpen ? zoom : 1;
+    const x = this.cameraBase.x + (isOpen ? pan.x : 0);
+    const y = this.cameraBase.y + (isOpen ? pan.y : 0);
+    if (cam.zoom === z && cam.position.x === x && cam.position.y === y) return false;
+    cam.zoom = z;
+    cam.position.set(x, y, this.cameraBase.z);
+    cam.updateProjectionMatrix();
+    this.stage.stale = true;
+    this.dirty = Math.max(this.dirty, 2);
+    return true;
+  }
+
+  // ================================================================= loop
+  frame(tms) {
+    requestAnimationFrame((t) => this.frame(t));
+    if (document.hidden) return;
+    const t = tms / 1000;
+    const gap = t - this.lastT;
+    const dt = Math.min(0.05, Math.max(0, gap)) * this.timeScale;
+    this.lastT = t;
+    if (this.lightOnly && gap < 1) this.strain += ((gap > 0.025 ? 1 : 0) - this.strain) * 0.08;
+    this.lightOnly = false;
+    if (this.strain > 0.5) this.lightRate = 15; // (this device can't draw them faster without working hard all the time)
+    this.clock += dt;
+
+    let busy = false;
+    if (this.shelf.update(dt)) busy = true;
+    if (this.reader.update(dt, this.clock)) busy = true;
+    if (this.magnifier.enabled && this.magnifier.update(dt)) busy = true;
+    const lightFps = this.lighting.update(dt);
+    if (this.palette.update(dt, this.lighting.evening)) busy = true;
+    if (this.lighting.candleLit && t - (this.lightUiT || 0) > 0.5) {
+      this.lightUiT = t;
+      this.ui.syncLight(this.lighting);
+    }
+
+    // pending open once the shelf has settled
+    if (this.pending && this.pending.id && !this.pending.page && !this.reader.isOpen) {
+      const e = this.shelf.entries[this.shelf.selected];
+      if (e && e.meta.id === this.pending.id && Math.abs(this.shelf.p - this.shelf.selected) < 0.02 && Math.abs(e.yaw) < 0.04) {
+        const at = this.pending.at ?? null;
+        this.pending = null;
+        this.reader.open(e, { at });
+      }
+    }
+
+    if (this.titles.update(dt, this.shelf.p)) busy = true;
+    if (this.peek) this.placePeek();
+
+    const cam = this.camera;
+    if (this.aim()) busy = true;
+    if (busy) this.dirty = Math.max(this.dirty, 2);
+    // a light alone needs only the frames it asks for (flames, leaves and rain 30 a second, or 15 where that is
+    // hard work, a lamp none): kinder to the battery during a long sitting
+    if (lightFps && !busy && this.dirty === 0 && t - (this.lastRenderT || 0) >= 1 / (lightFps + 1)) {
+      this.dirty = 1;
+      this.lightOnly = true;
+    }
+    if (this.dirty > 0) {
+      this.lastRenderT = t;
+      this.dirty--;
+      this.draw();
+    }
+    if (this.reader.isOpen) this.reader.carrier.step(busy);
+  }
+
+  /** What there is to see, onto the canvas. */
+  draw() {
+    const cam = this.camera;
+    this.lighting.beforeRender(this.renderer);
+    this.lamps.update();
+    this.reader.beforeRender(this.renderer, cam);
+    this.stage.render(this.renderer, cam);
+    // The page's background is drawn here too, so that every pixel leaves this canvas finished. (A clear canvas over the
+    // page would have to ask the browser to add light to it, and not every browser does: some cut it off.)
+    this.renderer.setClearColor(this.palette.bg, 1);
+    this.renderer.render(this.scene, cam);
+    this.renderer.setClearColor(0x000000, 0);
+    if (this.magnifier.enabled && this.reader.isOpen) this.magnifier.render(this.renderer, this.scene, cam, this.stage.uniforms.under.value, this.reader.model.group.position.z);
+  }
+}
+
+const app = new App();
+window.folio = app;
+app.init().catch((err) => {
+  console.error(err);
+  document.body.insertAdjacentHTML('beforeend', `<p style="position:fixed;left:16px;bottom:60px;font:12px monospace">Could not start: ${String(err.message || err)}</p>`);
+});
+
+// Offline support. Service workers need a secure context (https:// or localhost); add ?dev to the URL
+// while editing the app so a cached copy never shadows your changes.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  if (!new URLSearchParams(location.search).has('dev')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  else
+    // ?dev: let go of a worker registered on an earlier visit, so its cache can't serve old files
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => regs.forEach((r) => r.unregister()))
+      .catch(() => {});
+}
