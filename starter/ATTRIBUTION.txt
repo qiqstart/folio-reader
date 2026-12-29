@@ -62,3 +62,15 @@ library/pdfs/hebrew-nt-salkinson-ginsburg.pdf
   License: Public Domain.
   Source: Study Engine bundled canon (HEBSG).
   Fonts: Noto Serif Hebrew and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).
+
+library/pdfs/chinese-union-simplified.pdf
+  Chinese Union Version, simplified (新标点和合本, 1919, 66 books).
+  License: Public Domain (https://ebible.org/Scriptures/details.php?id=cmn-cu89s).
+  Source: eBible.org (cmn-cu89s) via Free Use Bible API (https://bible.helloao.org, translation cmn_cu1).
+  Fonts: Noto Serif CJK SC (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerifCJK.txt).
+
+library/pdfs/chinese-union-traditional.pdf
+  Chinese Union Version, traditional (新標點和合本, 1919, 66 books).
+  License: Public Domain (https://ebible.org/Scriptures/details.php?id=cmn-cu89t).
+  Source: eBible.org (cmn-cu89t) via Free Use Bible API (https://bible.helloao.org, translation cmn_cuv).
+  Fonts: Noto Serif CJK TC (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerifCJK.txt).

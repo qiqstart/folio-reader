@@ -342,49 +342,85 @@
     },
     {
       "id": "CUVS",
-      "title": "Chinese Union Version (simplified)",
-      "author": "",
+      "title": "圣经 — 和合本（简体）",
+      "author": "Chinese Union Version",
       "language": "zh-Hans",
       "script": "Hans",
       "direction": "ltr",
       "source": {
         "reader": "helloao-bible",
-        "translation": "cmn_cu1"
+        "translation": "cmn_cu1",
+        "maxOrder": 66,
+        "note": "HelloAO id cmn_cu1 (eBible cmn-cu89s), 66 books, 1,189 chapters. HelloAO and eBible list this edition as public domain (verified 2026-12-29). Do not substitute the CC BY-NC-ND cmn_cuvmps or cmn_cuvmpt editions.",
+        "metadata": "https://bible.helloao.org/api/cmn_cu1/books.json"
       },
       "license": {
         "id": "public-domain",
         "status": "public-domain",
         "url": "https://ebible.org/Scriptures/details.php?id=cmn-cu89s"
       },
-      "attribution": "Chinese Union Version (新标点和合本), public domain.",
+      "attribution": "Chinese Union Version, simplified (新标点和合本, 1919), public domain. Source: eBible.org (cmn-cu89s) via Free Use Bible API (bible.helloao.org).",
       "visibility": "public",
       "shelf": "bibles",
       "section": "Chinese",
       "layout": "bible-cjk",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/chinese-union-simplified.pdf",
+      "cover": {
+        "sub": "和合本（简体）· Chinese Union Version",
+        "attr": "新标点和合本 · Chinese Union Version (1919) · 公共领域 Public Domain.<br/>Text from eBible.org (cmn-cu89s) via Free Use Bible API (bible.helloao.org).<br/>Typeset for Folio Reader.<br/>Font: Noto Serif CJK (SIL Open Font License 1.1), subset and embedded.",
+        "pdfTitle": "圣经 — 和合本（简体）Chinese Union Version (Simplified)",
+        "pdfAuthor": "Chinese Union Version",
+        "labels": {
+          "cover_title": "圣 经",
+          "cover_kicker": "新旧约全书 · 共六十六卷",
+          "ot": "旧 约",
+          "nt": "新 约",
+          "chapter": "第 {n} 章",
+          "psalm": "第 {n} 篇"
+        }
+      }
     },
     {
       "id": "CUVT",
-      "title": "Chinese Union Version (traditional)",
-      "author": "",
+      "title": "聖經 — 和合本（繁體）",
+      "author": "Chinese Union Version",
       "language": "zh-Hant",
       "script": "Hant",
       "direction": "ltr",
       "source": {
         "reader": "helloao-bible",
-        "translation": "cmn_cuv"
+        "translation": "cmn_cuv",
+        "maxOrder": 66,
+        "note": "HelloAO id cmn_cuv (eBible cmn-cu89t), 66 books, 1,189 chapters. HelloAO and eBible list this edition as public domain (verified 2026-12-29). Do not substitute the CC BY-NC-ND cmn_cuvmps or cmn_cuvmpt editions.",
+        "metadata": "https://bible.helloao.org/api/cmn_cuv/books.json"
       },
       "license": {
         "id": "public-domain",
         "status": "public-domain",
         "url": "https://ebible.org/Scriptures/details.php?id=cmn-cu89t"
       },
-      "attribution": "Chinese Union Version (新標點和合本), public domain.",
+      "attribution": "Chinese Union Version, traditional (新標點和合本, 1919), public domain. Source: eBible.org (cmn-cu89t) via Free Use Bible API (bible.helloao.org).",
       "visibility": "public",
       "shelf": "bibles",
       "section": "Chinese",
       "layout": "bible-cjk",
-      "status": "planned"
+      "status": "built",
+      "output": "library/pdfs/chinese-union-traditional.pdf",
+      "cover": {
+        "sub": "和合本（繁體）· Chinese Union Version",
+        "attr": "新標點和合本 · Chinese Union Version (1919) · 公共領域 Public Domain.<br/>Text from eBible.org (cmn-cu89t) via Free Use Bible API (bible.helloao.org).<br/>Typeset for Folio Reader.<br/>Font: Noto Serif CJK (SIL Open Font License 1.1), subset and embedded.",
+        "pdfTitle": "聖經 — 和合本（繁體）Chinese Union Version (Traditional)",
+        "pdfAuthor": "Chinese Union Version",
+        "labels": {
+          "cover_title": "聖 經",
+          "cover_kicker": "新舊約全書 · 共六十六卷",
+          "ot": "舊 約",
+          "nt": "新 約",
+          "chapter": "第 {n} 章",
+          "psalm": "第 {n} 篇"
+        }
+      }
     },
     {
       "id": "SINHALA",

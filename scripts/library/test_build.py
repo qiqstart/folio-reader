@@ -98,6 +98,135 @@ class Manifest(unittest.TestCase):
             build.main(["build", "HEBLB", "--private", str(build.REPO_ROOT / "private")])
 
 
+class ChinesePipelineTests(unittest.TestCase):
+    editions = {
+        "CUVS": ("cmn_cu1", "cmn-cu89s", "SC", "library/pdfs/chinese-union-simplified.pdf", "起初", (2720, 4)),
+        "CUVT": ("cmn_cuv", "cmn-cu89t", "TC", "library/pdfs/chinese-union-traditional.pdf", "起初", (2754, 4)),
+    }
+
+    def test_chinese_manifest_entries_are_opt_in_public_domain(self):
+        by_id = {b["id"]: b for b in build.load_manifest()["books"]}
+        attribution = (build.REPO_ROOT / "starter" / "ATTRIBUTION.txt").read_text(encoding="utf-8")
+        for bid, (tr, eb, font, output, _, _) in self.editions.items():
+            with self.subTest(book=bid):
+                e = by_id[bid]
+                self.assertEqual(build.gate(e), "public")
+                self.assertEqual(e["license"]["status"], "public-domain")
+                self.assertIn(eb, e["license"]["url"])
+                self.assertEqual(e["source"]["reader"], "helloao-bible")
+                self.assertEqual(e["source"]["translation"], tr)
+                self.assertEqual(e["source"]["maxOrder"], 66)
+                self.assertEqual(e["status"], "built")
+                self.assertEqual(e["visibility"], "public")
+                self.assertEqual(e["section"], "Chinese")
+                self.assertEqual(e["shelf"], "bibles")
+                self.assertEqual(e["direction"], "ltr")
+                self.assertEqual(e["layout"], "bible-cjk")
+                self.assertEqual(e["output"], output)
+                self.assertIn(output, attribution)
+                self.assertIn(tr, attribution)
+                spec = build.cjk_spec(e)
+                self.assertEqual(spec["translation"], tr)
+                self.assertEqual(spec["font"], font)
+        license_text = (HERE / "fonts" / "OFL-NotoSerifCJK.txt").read_text(encoding="utf-8")
+        self.assertIn("SIL OPEN FONT LICENSE Version 1.1", license_text)
+        self.assertIn("Noto Serif CJK", license_text)
+
+    def test_chinese_html_preserves_prose_and_poetry(self):
+        if str(HERE) not in sys.path:
+            sys.path.insert(0, str(HERE))
+        import cjk_bible_pdf
+        e = next(b for b in build.load_manifest()["books"] if b["id"] == "CUVS")
+        spec = build.cjk_spec(e)
+        books = [
+            {"id": "PSA", "name": "诗篇", "testament": "OT", "chapters": [
+                {"num": 1, "content": [{"type": "verse", "number": 1, "content": ["起初， 神。"]}]},
+                *[{"num": n, "content": []} for n in range(2, 23)],
+                {"num": 23, "content": [{"type": "verse", "number": 1, "content": [
+                    {"text": "耶和华是我的牧者，", "poem": 1},
+                    {"lineBreak": True},
+                    {"text": "我必不致缺乏。", "poem": 2},
+                    {"noteId": 1},
+                ]}]},
+            ]},
+            {"id": "JHN", "name": "约翰福音", "testament": "NT", "chapters": [
+                {"num": 1, "content": [{"type": "verse", "number": 1, "content": ["太初有道 & < >"]}]},
+            ]},
+        ]
+        html, toc, _ = cjk_bible_pdf.build_html(
+            books, spec, {"regular": Path("/tmp/regular.otf"), "bold": Path("/tmp/bold.otf")}
+        )
+        self.assertEqual(toc, [
+            (1, "旧 约"), (2, "诗篇"), (3, "第 1 篇"), (3, "第 23 篇"),
+            (1, "新 约"), (2, "约翰福音"),
+        ])
+        self.assertIn("起初， 神。", html)
+        self.assertIn("耶和华是我的牧者，</p>", html)
+        self.assertIn('<p class="poem l2">我必不致缺乏。</p>', html)
+        self.assertIn("太初有道 &amp; &lt; &gt;", html)
+        self.assertIn("line-break: strict", html)
+        self.assertTrue(set("诗篇起初耶和华约翰福音").issubset(cjk_bible_pdf.collect_chars(books, spec)))
+
+    def test_chinese_postprocessing_preserves_outline_and_text(self):
+        try:
+            import pikepdf
+            import pymupdf
+        except ImportError:
+            self.skipTest("pikepdf and pymupdf are not installed")
+        import tempfile
+        if str(HERE) not in sys.path:
+            sys.path.insert(0, str(HERE))
+        import cjk_bible_pdf
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "sample.pdf"
+            doc = pymupdf.open()
+            page = doc.new_page()
+            page.insert_text((72, 72), "Searchable text")
+            page = doc.new_page()
+            page.insert_text((72, 72), "Second page")
+            doc.set_toc([[1, "Old", 1], [2, "Book", 2]])
+            doc.save(path)
+            doc.close()
+            with self.assertRaises(RuntimeError):
+                cjk_bible_pdf.postprocess(path, [(1, "Wrong")], "Title", "Author")
+            pages, size = cjk_bible_pdf.postprocess(
+                path, [(1, "旧 约"), (2, "创世记")], "圣经", "Chinese Union Version"
+            )
+            self.assertEqual(pages, 2)
+            self.assertEqual(size, path.stat().st_size)
+            with pymupdf.open(path) as result:
+                self.assertEqual(result.get_toc(), [[1, "旧 约", 1], [2, "创世记", 2]])
+                self.assertIn("Searchable text", result[0].get_text())
+                self.assertEqual(result.metadata["title"], "圣经")
+
+    def test_committed_chinese_pdfs(self):
+        try:
+            import pymupdf
+        except ImportError:
+            self.skipTest("pymupdf is not installed")
+        import hashlib
+        import json
+        report = {b["id"]: b for b in json.loads(build.REPORT.read_text())["books"]}
+        for bid, (_, _, _, output, genesis, (pages, gen_page)) in self.editions.items():
+            with self.subTest(book=bid):
+                path = build.REPO_ROOT / output
+                raw = path.read_bytes()
+                self.assertLessEqual(len(raw), 12_000_000)
+                self.assertEqual(report[bid]["bytes"], len(raw))
+                self.assertEqual(report[bid]["sha256"], hashlib.sha256(raw).hexdigest())
+                with pymupdf.open(path) as doc:
+                    self.assertEqual(len(doc), pages)
+                    self.assertEqual(report[bid]["pages"], pages)
+                    toc = doc.get_toc()
+                    self.assertEqual(sum(level == 1 for level, _, _ in toc), 2)
+                    self.assertEqual(sum(level == 2 for level, _, _ in toc), 66)
+                    self.assertEqual(sum(level == 3 for level, _, _ in toc), 8)
+                    self.assertEqual(toc[0][0], 1)
+                    self.assertIn(genesis, doc[gen_page - 1].get_text())
+                    psalm = next(n for level, title, n in toc if level == 3 and title == "第 23 篇")
+                    self.assertIn("牧者", doc[psalm - 1].get_text())
+
+
 if __name__ == "__main__":
     unittest.main()
 

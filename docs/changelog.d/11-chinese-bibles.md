@@ -1,0 +1,1 @@
+Chinese Union Version, simplified (CUVS) and traditional (CUVT): complete 66-book public-domain Bibles with embedded Noto Serif CJK, available as opt-in downloads in the Bible Library Chinese section; lossless compression keeps each PDF under 12 MB (#11).
