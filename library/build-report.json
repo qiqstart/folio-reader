@@ -15,6 +15,34 @@
       "sha256": "8478e1d59b05e88039e0995c7e95f20a7f992dbd9bf64f71b67b417385a5a752"
     },
     {
+      "id": "OSHB",
+      "output": "library/pdfs/hebrew-ot-wlc.pdf",
+      "bytes": 17111585,
+      "pages": 1945,
+      "sha256": "f1301d4f6885aca3d18e88f8e2c3d0a818634bb2f7281df61ae5aae29835447a"
+    },
+    {
+      "id": "TAHOT",
+      "output": "library/pdfs/hebrew-ot-tahot.pdf",
+      "bytes": 17828613,
+      "pages": 2047,
+      "sha256": "f721c75ad0d240a2220a717ee0823dad81a502db39ce80cf6d59c9a4e915af61"
+    },
+    {
+      "id": "HEBMOD",
+      "output": "library/pdfs/hebrew-bible-modern.pdf",
+      "bytes": 7459941,
+      "pages": 2603,
+      "sha256": "ef73a98eb755a5937bc5f06ad4bd83ee283daafe9afd005f62c2d12cea014859"
+    },
+    {
+      "id": "HEBSG",
+      "output": "library/pdfs/hebrew-nt-salkinson-ginsburg.pdf",
+      "bytes": 5116409,
+      "pages": 678,
+      "sha256": "0cdacbdf7b23ff69a8c743ab314f8b9f0e555fe40f594cef045798758d7676a6"
+    },
+    {
       "id": "ARBVDV",
       "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf",
       "bytes": 98612,

@@ -1,0 +1,1 @@
+Hebrew Bible PDFs (RTL, embedded Noto Serif Hebrew, logical-order bookmarks, /Direction /R2L): Westminster Leningrad Codex (OSHB), STEPBible TAHOT (CC BY 4.0 with attribution), Modern Hebrew Bible (HEBMOD), and Salkinson–Ginsburg Hebrew NT (HEBSG) (#6).

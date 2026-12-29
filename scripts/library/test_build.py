@@ -100,3 +100,20 @@ class Manifest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HebrewPipelineTests(unittest.TestCase):
+    def test_hebrew_manifest_entries_and_cc_by_attribution(self):
+        data = build.load_manifest()
+        by_id = {b["id"]: b for b in data["books"]}
+        for bid in ("OSHB", "TAHOT", "HEBMOD", "HEBSG"):
+            e = by_id[bid]
+            self.assertEqual(build.gate(e), "public")
+            self.assertEqual(e["direction"], "rtl")
+            self.assertEqual(e["status"], "built")
+            self.assertTrue(e["output"].startswith("library/pdfs/"))
+        self.assertIn("STEPBible", by_id["TAHOT"]["cover"]["attr"])
+        self.assertIn("CC BY 4.0", by_id["TAHOT"]["cover"]["attr"])
+        # Private Hebrew Living NT must stay private
+        self.assertEqual(build.gate(by_id["HEBLB"], private_mode=False), "skip")
+        self.assertEqual(build.gate(by_id["HEBLB"], private_mode=True), "private")
