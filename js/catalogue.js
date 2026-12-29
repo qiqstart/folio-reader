@@ -12,6 +12,7 @@ import { zip } from './zip.js';
 import { wikiBook, wikiSearch } from './wikisource.js';
 
 export const LIBRARIES = [
+  { key: 'folio', name: 'Bible Library', local: true },
   { key: 'gutenberg', name: 'Project Gutenberg' },
   { key: 'archive', name: 'Internet Archive', live: true },
   { key: 'standard', name: 'Standard Ebooks' },
@@ -72,6 +73,60 @@ export async function searchArchive({ words, lang, from = 0, many = 25, signal }
 }
 export const searchWiki = wikiSearch;
 
+let folioCache = null;
+async function loadFolioCatalog(signal) {
+  if (folioCache) return folioCache;
+  const [mRes, rRes] = await Promise.all([
+    fetch('./library/manifest.json', { signal, cache: 'no-cache' }),
+    fetch('./library/build-report.json', { signal, cache: 'no-cache' }).catch(() => null),
+  ]);
+  if (!mRes.ok) throw Object.assign(new Error(`${mRes.status}`), { status: mRes.status });
+  const manifest = await mRes.json();
+  const report = rRes && rRes.ok ? await rRes.json() : { books: [] };
+  const byId = new Map((report.books || []).map((b) => [b.id, b]));
+  folioCache = (manifest.books || [])
+    .filter((b) => b.visibility === 'public' && b.status === 'built' && b.output)
+    .map((b) => {
+      const rep = byId.get(b.id) || {};
+      return {
+        lib: 'folio',
+        key: b.id,
+        title: b.title,
+        author: b.author || '',
+        lang: b.language || '',
+        url: `./${b.output}`,
+        bytes: rep.bytes || 0,
+        pages: rep.pages || 0,
+        sha256: rep.sha256 || '',
+        shelf: b.shelf || 'bibles',
+        section: b.section || null,
+        rtl: b.direction === 'rtl',
+        more: b.section || '',
+      };
+    });
+  return folioCache;
+}
+
+/** Public Bibles and books built for this Folio library (library/manifest.json). */
+export async function searchFolio({ words = '', lang = null, from = 0, many = 60, signal } = {}) {
+  const all = await loadFolioCatalog(signal);
+  const terms = words.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let matched = all.filter((r) => {
+    if (!terms.length) return true;
+    const hay = `${r.title} ${r.author} ${r.key} ${r.section || ''} ${r.lang}`.toLowerCase();
+    return terms.every((t) => hay.includes(t));
+  });
+  const langCounts = new Map();
+  for (const r of matched) if (r.lang) langCounts.set(r.lang, (langCounts.get(r.lang) || 0) + 1);
+  if (lang) matched = matched.filter((r) => r.lang === lang);
+  return {
+    total: matched.length,
+    langs: [...langCounts.entries()].sort((a, b) => b[1] - a[1]),
+    rows: matched.slice(from, from + many),
+  };
+}
+
+
 // ------------------------------------------------------------------ fetching
 async function json(url, signal) {
   const r = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
@@ -122,6 +177,15 @@ const filesOf = async (id, signal) => ((await json(`https://archive.org/metadata
 const cors = (id, name) => `https://archive.org/cors/${enc(id)}/${path(name)}`;
 
 const FETCH = {
+  async folio(row, o) {
+    const b = await take(row.url, { ...o, size: row.bytes || 0, type: 'application/pdf' });
+    if (row.sha256 && globalThis.crypto && crypto.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', await b.arrayBuffer());
+      const hex = [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, '0')).join('');
+      if (hex !== row.sha256) throw Object.assign(new Error('Checksum mismatch'), { status: 'checksum mismatch' });
+    }
+    return new File([b], nameFor(row, '.pdf'), { type: 'application/pdf' });
+  },
   async gutenberg(row, o) {
     const [n, ...rest] = row.key.split(' ');
     const repo = rest.find((x) => x[0] === '/');

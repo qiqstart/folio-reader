@@ -100,3 +100,18 @@ class Manifest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RtlPipelineTests(unittest.TestCase):
+    def test_arabic_van_dyck_manifest_and_rtl_helpers(self):
+        from scripts.library import rtl_bible_pdf
+        data = build.load_manifest()
+        arb = next(b for b in data["books"] if b["id"] == "ARBVDV")
+        self.assertEqual(build.gate(arb), "public")
+        self.assertEqual(arb["direction"], "rtl")
+        self.assertEqual(arb["status"], "built")
+        self.assertEqual(arb["output"], "library/pdfs/holy-bible-arabic-vdv.pdf")
+        self.assertTrue(rtl_bible_pdf.is_poetry("Ps", 23, 1))
+        self.assertTrue(rtl_bible_pdf.is_poetry("Job", 3, 1))
+        self.assertFalse(rtl_bible_pdf.is_poetry("Job", 1, 1))
+        self.assertFalse(rtl_bible_pdf.is_poetry("Gen", 1, 1))

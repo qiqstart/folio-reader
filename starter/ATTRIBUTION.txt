@@ -18,3 +18,9 @@ Starter bookcase — Public Domain & CC0 texts
    License:     Public Domain
    Source:      eBible.org (https://ebible.org/Scriptures/details.php?id=eng-web) via Free Use Bible API (https://bible.helloao.org/api/eng_web/)
    Built by:    scripts/library/build.py from library/manifest.json
+
+library/pdfs/holy-bible-arabic-vdv.pdf
+  The Holy Bible — Smith–Van Dyck Arabic Bible (1865, vocalized, 66 books).
+  License: Public Domain.
+  Source: Free Use Bible API (https://bible.helloao.org, translation arb_vdv).
+  Fonts: Noto Naskh Arabic and Noto Serif (SIL Open Font License 1.1; see scripts/library/fonts/).
