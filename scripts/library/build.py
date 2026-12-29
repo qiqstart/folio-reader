@@ -157,6 +157,19 @@ def english_spec(entry: dict) -> dict:
     }
 
 
+def greek_spec(entry: dict) -> dict:
+    src = entry["source"]
+    cover = entry.get("cover", {})
+    return {
+        "path": src["path"],
+        "cover_title": cover["title"],
+        "cover_sub": cover["sub"],
+        "cover_attr_html": cover["attr"],
+        "pdf_title": cover["pdfTitle"],
+        "pdf_author": cover["pdfAuthor"],
+    }
+
+
 def build_entry(entry: dict, out_path: Path) -> tuple[int, int]:
     sys.path.insert(0, str(HERE))
     layout = entry.get("layout")
@@ -164,6 +177,10 @@ def build_entry(entry: dict, out_path: Path) -> tuple[int, int]:
         import bible_pdf
         out_path.parent.mkdir(parents=True, exist_ok=True)
         return bible_pdf.build_bible_pdf(out_path, english_spec(entry))
+    if layout == "bible-greek" and entry["source"].get("reader") == "bundled-bible":
+        import greek_bible_pdf
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        return greek_bible_pdf.build_greek_bible_pdf(out_path, greek_spec(entry))
     raise SystemExit(f"{entry['id']}: no builder yet for layout {layout!r} / reader {entry['source'].get('reader')!r}")
 
 

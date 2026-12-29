@@ -100,3 +100,17 @@ class Manifest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GreekPipelineTests(unittest.TestCase):
+    def test_greek_manifest_entries_and_cc_by_attribution(self):
+        data = build.load_manifest()
+        by_id = {b["id"]: b for b in data["books"]}
+        for bid in ("BYZ", "TAGNT"):
+            e = by_id[bid]
+            self.assertEqual(build.gate(e), "public")
+            self.assertEqual(e["direction"], "ltr")
+            self.assertEqual(e["status"], "built")
+            self.assertTrue(e["output"].startswith("library/pdfs/"))
+        self.assertIn("STEPBible", by_id["TAGNT"]["cover"]["attr"])
+        self.assertIn("CC BY 4.0", by_id["TAGNT"]["cover"]["attr"])

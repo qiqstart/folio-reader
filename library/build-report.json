@@ -15,6 +15,20 @@
       "sha256": "8478e1d59b05e88039e0995c7e95f20a7f992dbd9bf64f71b67b417385a5a752"
     },
     {
+      "id": "BYZ",
+      "output": "library/pdfs/greek-nt-byz.pdf",
+      "bytes": 1963396,
+      "pages": 934,
+      "sha256": "6fefa2a555b09ad6c9a01f891d1ee31b8fcd8074661ee16fca3044b31be45416"
+    },
+    {
+      "id": "TAGNT",
+      "output": "library/pdfs/greek-nt-tagnt.pdf",
+      "bytes": 1925650,
+      "pages": 917,
+      "sha256": "734d756287bf17597cc1f5db403b1dca3c2acb58d389723c50509ee7805cb904"
+    },
+    {
       "id": "ARBVDV",
       "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf",
       "bytes": 98612,
