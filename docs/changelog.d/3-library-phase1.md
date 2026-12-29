@@ -1,0 +1,1 @@
+Library pipeline with a manifest and license gate, the full World English Bible on the Bibles shelf (English section) for new and existing readers, and Arabic/Hebrew font and right-to-left samples (#3).
