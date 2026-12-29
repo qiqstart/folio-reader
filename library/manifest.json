@@ -257,8 +257,21 @@
       "shelf": "bibles",
       "section": "Arabic",
       "layout": "bible-rtl",
-      "status": "sample",
-      "output": "samples/font-rtl-spike/arabic-van-dyck-sample.pdf"
+      "status": "built",
+      "output": "library/pdfs/holy-bible-arabic-vdv.pdf",
+      "cover": {
+        "title": "الكتاب المقدس",
+        "sub": "Smith–Van Dyck Arabic Bible",
+        "attr": "Smith–Van Dyck Arabic Bible (1865) · Public Domain.<br/>Text via Free Use Bible API (bible.helloao.org, arb_vdv).<br/>Typeset for Folio Reader.",
+        "pdfTitle": "The Holy Bible (Arabic Van Dyck)",
+        "pdfAuthor": "Smith–Van Dyck",
+        "testaments": {
+          "OT": "العهد القديم",
+          "NT": "العهد الجديد"
+        },
+        "chapterPrefix": "الأصحاح",
+        "psalmPrefix": "مزمور"
+      }
     },
     {
       "id": "SPARV1909",

@@ -5,17 +5,18 @@ import { clearing, $, esc, field, typing } from './ui-common.js';
 
 let C = null; // (catalogue.js, fetched when it is first wanted)
 const names = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'code' });
-const tongue = (l) => (l === 'grc' ? 'Ancient Greek' : l === 'el' ? 'Greek' : l ? names.of(l) : '');
+const tongue = (l) => (l === 'grc' ? 'Ancient Greek' : l === 'el' ? 'Greek' : l === 'hbo' ? 'Biblical Hebrew' : l ? names.of(l) : '');
 const PAGE = 60;
 
 export class CatalogueUI {
-  async openCatalogue() {
+  async openCatalogue(initialLib = null) {
     this.pop('add-menu', false);
     C ||= await import('./catalogue.js');
     const c = (this.cat ||= { words: '', lib: null, lang: null, jobs: new Map() });
-    const body = this.openPanel('catalogue', 'Catalogue', '<div class="strips"><div class="strip" data-k="lib" role="group" aria-label="Library"></div><div class="strip" data-k="lang" role="group" aria-label="Language" hidden></div></div><div class="found"></div>', field('f-cat', 'Search free libraries', c.words));
+    const body = this.openPanel('catalogue', initialLib === 'folio' ? 'Bible Library' : 'Catalogue', '<div class="strips"><div class="strip" data-k="lib" role="group" aria-label="Library"></div><div class="strip" data-k="lang" role="group" aria-label="Language" hidden></div></div><div class="found"></div>', field('f-cat', 'Search free libraries', c.words));
     const input = $('f-cat');
-    c.lib = c.lang = null; // (all libraries again; the words stay, marked, so that new ones take their place)
+    c.lib = initialLib;
+    c.lang = null;
     clearing(input);
     const box = body.querySelector('.found');
     const here = () => this.panelMode === 'catalogue' && body.contains(box);
@@ -75,7 +76,7 @@ export class CatalogueUI {
       box.innerHTML = lib ? '' : `<ul class="rows">${C.LIBRARIES.map((l) => `<li><button type="button" data-lib="${l.key}"><span class="w">${esc(l.name)}</span>${ICON.right}</button></li>`).join('')}</ul>`;
       return;
     }
-    const online = { archive: C.searchArchive, wikisource: C.searchWiki };
+    const online = { folio: C.searchFolio, archive: C.searchArchive, wikisource: C.searchWiki };
     box.setAttribute('aria-busy', 'true');
     if (lib) {
       // one library, all of it
@@ -124,12 +125,15 @@ export class CatalogueUI {
       part.set(key, el);
       box.append(el);
     };
+    const folioHit = await C.searchFolio({ words, lang, from: 0, many: 8, signal }).catch(() => ({ total: 0, rows: [] }));
+    if (!now()) return;
+    show('folio', folioHit);
     const own = await C.search({ words, lib: null, lang, many: 4 });
     if (!now()) return;
     for (const g of own.groups || []) show(g.lib, g);
     this.catStrips(null, own.langs || []);
     let failed = 0;
-    await Promise.all(Object.entries(online).map(([key, fn]) => fn({ words, lang, from: 0, many: key === 'archive' ? 25 : 12, signal }).then((r) => show(key, { total: r.total, rows: r.rows.slice(0, 4) })).catch((e) => e.name !== 'AbortError' && failed++)));
+    await Promise.all(Object.entries(online).filter(([k]) => k !== 'folio').map(([key, fn]) => fn({ words, lang, from: 0, many: key === 'archive' ? 25 : 12, signal }).then((r) => show(key, { total: r.total, rows: r.rows.slice(0, 4) })).catch((e) => e.name !== 'AbortError' && failed++)));
     if (!now()) return;
     box.removeAttribute('aria-busy');
     if (!part.size) box.innerHTML = this.catNone(failed > 1);
@@ -162,7 +166,10 @@ export class CatalogueUI {
 
   catRow(row, box) {
     const i = box.rows.push(row) - 1;
-    const about = [row.author, tongue(row.lang), row.more && !/^(?:eulogikon|greeklibrary|idealism)$/.test(row.lib) ? `tr. ${row.more}` : row.more, row.volume, row.year].filter(Boolean).join(' · ');
+    const sizeText = row.bytes ? `${(row.bytes / 1048576).toFixed(1)} MB` : '';
+    const pageText = row.pages ? `${row.pages.toLocaleString('en')} pages` : '';
+    const moreText = row.lib === 'folio' ? row.more : row.more && !/^(?:eulogikon|greeklibrary|idealism)$/.test(row.lib) ? `tr. ${row.more}` : row.more;
+    const about = [row.author, tongue(row.lang), moreText, pageText, sizeText, row.volume, row.year].filter(Boolean).join(' · ');
     const pic = row.lib === 'archive' ? `<span class="pic"><img src="https://archive.org/services/img/${encodeURIComponent(row.key)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>` : '';
     return `<li><button type="button" data-row="${i}" data-src="${esc(C.sourceOf(row))}">${pic}<span class="w"><b>${esc(row.title)}</b><small>${esc(about)}</small></span><span class="state">${this.catState(row)}</span></button></li>`;
   }
@@ -171,7 +178,18 @@ export class CatalogueUI {
     const src = C.sourceOf(row);
     const job = this.cat.jobs.get(src);
     if (job) return `<i class="ring" style="--p:${Math.round(job.p * 100)}" role="progressbar" aria-label="Fetching it"></i>`;
-    return this.app.metas.some((m) => m.source === src) ? `<span role="img" aria-label="On the shelf">${ICON.book}</span>` : `<span role="img" aria-label="Fetch it">${ICON.fetch}</span>`;
+    const onShelf = this.findOnShelf(row, src);
+    return onShelf ? `<span role="img" aria-label="On the shelf">${ICON.book}</span>` : `<span role="img" aria-label="Fetch it">${ICON.fetch}</span>`;
+  }
+
+  findOnShelf(row, src) {
+    const bySrc = this.app.metas.find((m) => m.source === src);
+    if (bySrc) return bySrc;
+    if (row.lib === 'folio' && row.title) {
+      const t = row.title.trim().toLowerCase();
+      return this.app.metas.find((m) => (m.title || '').trim().toLowerCase() === t) || null;
+    }
+    return null;
   }
 
   /** A tap: fetch it, stop fetching it, or go to it. */
@@ -179,7 +197,7 @@ export class CatalogueUI {
     const src = C.sourceOf(row);
     const { jobs } = this.cat;
     const mark = () => this.panel.querySelectorAll(`[data-src="${CSS.escape(src)}"] .state`).forEach((s) => (s.innerHTML = this.catState(row)));
-    const has = this.app.metas.find((m) => m.source === src);
+    const has = this.findOnShelf(row, src);
     if (has) {
       this.closePanel();
       return this.app.reader.isOpen ? this.app.openBookById(has.id) : this.app.selectBook(has.id);

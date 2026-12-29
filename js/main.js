@@ -17,7 +17,7 @@ import { Loupe } from './loupe.js';
 import * as store from './store.js';
 import { makeBackup, openBackup, restoreBackup } from './backup.js';
 import { importFiles, exportAnnotated, folderShelves, filesFromDrop } from './library.js';
-import { setupStarterShelf } from './starter.js';
+import { ensureStarterShelves, setupStarterShelf } from './starter.js';
 import { fromFor, fromOf, pagesFor, realPage, relay } from './leaves.js';
 import { turnAround } from './turned.js';
 import { canvasToBlob, openPdf, turnedDoc, renderPageToCanvas, samplePages, TONE_V } from './pdfdoc.js';
@@ -1300,10 +1300,15 @@ class App {
   async fetchBook(row, { step, signal }) {
     const { fetchRow, sourceOf } = await import('./catalogue.js');
     const file = await fetchRow(row, { step: (p) => step(p * 0.8), signal });
-    const shelfId = this.shelf.mode === 'case' ? this.shelf.row.shelfId : null;
+    let shelfId = this.shelf.mode === 'case' ? this.shelf.row.shelfId : null;
+    if (row.shelf) {
+      const resolved = ensureStarterShelves(this).get(row.shelf);
+      if (resolved) shelfId = resolved.id;
+    }
+    const sectionFor = row.section ? () => row.section : null;
     let res = null;
     await this.queueImport(1, async () => {
-      res = await this.takeFiles([file], shelfId, { source: sourceOf(row), title: row.title, author: row.author, sure: /^(?:archive|gutenberg|standard)$/.test(row.lib), rtl: !!row.rtl, step: (p) => step(0.8 + 0.2 * p) });
+      res = await this.takeFiles([file], shelfId, { source: sourceOf(row), title: row.title, author: row.author, sure: /^(?:archive|gutenberg|standard|folio)$/.test(row.lib), rtl: !!row.rtl, sectionFor, step: (p) => step(0.8 + 0.2 * p) });
     });
     if (res && res.failed.length) throw Object.assign(new Error('import'), { status: 'cannot be read' });
     return res && (res.added[0] || (res.known[0] && res.known[0].meta));
@@ -1315,7 +1320,7 @@ class App {
       files,
       this.metas,
       (i, n, name) => (about ? about.step((i + 0.5) / n) : this.ui.toast(name, 60000, (i + 0.5) / n)),
-      { about, shelf: s ? s.id : null, shelfName: s ? s.name : null, order: this.sort === 'manual' ? Math.max(0, ...this.metas.map((m) => m.order || 0)) + 1024 : null },
+      { about, shelf: s ? s.id : null, shelfName: s ? s.name : null, sectionFor: about && about.sectionFor ? about.sectionFor : null, order: this.sort === 'manual' ? Math.max(0, ...this.metas.map((m) => m.order || 0)) + 1024 : null },
     );
     this.importDone({ added: res.added.length, skipped: res.skipped.length, failed: res.failed }, 2200);
     if (res.added.length && !this.reader.isOpen) {

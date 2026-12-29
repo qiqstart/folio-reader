@@ -1,0 +1,1 @@
+Opt-in Bible Library catalog in Folio (backed by library/manifest.json, excluded from service-worker double caching), shared Chrome RTL Bible PDF builder with logical-order bookmarks and /Direction /R2L, and the full Arabic Smith–Van Dyck Bible (#6).

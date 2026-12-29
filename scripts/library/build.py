@@ -157,6 +157,26 @@ def english_spec(entry: dict) -> dict:
     }
 
 
+def rtl_spec(entry: dict) -> dict:
+    src = entry["source"]
+    cover = entry.get("cover", {})
+    return {
+        "reader": src["reader"],
+        "translation": src.get("translation"),
+        "path": src.get("path"),
+        "max_order": src.get("maxOrder", 66),
+        "lang": "ar" if entry["language"] == "ar" else "he",
+        "cover_title": cover["title"],
+        "cover_sub": cover["sub"],
+        "cover_attr_html": cover["attr"],
+        "pdf_title": cover["pdfTitle"],
+        "pdf_author": cover["pdfAuthor"],
+        "testament_names": cover.get("testaments", {}),
+        "chapter_prefix": cover.get("chapterPrefix", ""),
+        "psalm_prefix": cover.get("psalmPrefix", cover.get("chapterPrefix", "")),
+    }
+
+
 def greek_spec(entry: dict) -> dict:
     src = entry["source"]
     cover = entry.get("cover", {})
@@ -177,6 +197,10 @@ def build_entry(entry: dict, out_path: Path) -> tuple[int, int]:
         import bible_pdf
         out_path.parent.mkdir(parents=True, exist_ok=True)
         return bible_pdf.build_bible_pdf(out_path, english_spec(entry))
+    if layout == "bible-rtl" and entry["source"].get("reader") in ("helloao-bible", "bundled-bible"):
+        import rtl_bible_pdf
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        return rtl_bible_pdf.build_rtl_bible_pdf(out_path, rtl_spec(entry))
     if layout == "bible-greek" and entry["source"].get("reader") == "bundled-bible":
         import greek_bible_pdf
         out_path.parent.mkdir(parents=True, exist_ok=True)
