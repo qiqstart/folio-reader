@@ -1,1 +1,1 @@
-Plan for putting every Study Engine Bible and commentary on Folio shelves (#1).
+Plan for putting Study Engine Bibles and commentaries on Folio shelves, with a seven-language first release (#1).
