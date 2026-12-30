@@ -3,65 +3,65 @@
     {
       "id": "BSB",
       "output": "starter/holy-bible-bsb.pdf",
-      "bytes": 6237885,
-      "pages": 3769,
-      "sha256": "4251c706c838bd31ecdf3bc6900867aab5a22b3112a62676f413fd80c3910864"
+      "bytes": 6235968,
+      "pages": 3768,
+      "sha256": "711ea56eb59932e5d680994db738d1e8f938344aad9dc435f0c42fc32e86fc0b"
     },
     {
       "id": "WEB",
       "output": "starter/holy-bible-web.pdf",
-      "bytes": 5856987,
+      "bytes": 5856965,
       "pages": 3474,
-      "sha256": "8478e1d59b05e88039e0995c7e95f20a7f992dbd9bf64f71b67b417385a5a752"
+      "sha256": "2180e33d4d56d2da3d0e6d37b71f653553424838a5fff83c5cbdfe33b6d437d7"
     },
     {
       "id": "OSHB",
       "output": "library/pdfs/hebrew-ot-wlc.pdf",
-      "bytes": 17111585,
-      "pages": 1945,
-      "sha256": "f1301d4f6885aca3d18e88f8e2c3d0a818634bb2f7281df61ae5aae29835447a"
+      "bytes": 17828516,
+      "pages": 1976,
+      "sha256": "1ecf2663f48dffacbba86ce46b8f0e7e59a85aabfb04b0c314683b5db692687a"
     },
     {
       "id": "TAHOT",
       "output": "library/pdfs/hebrew-ot-tahot.pdf",
-      "bytes": 17828613,
-      "pages": 2047,
-      "sha256": "f721c75ad0d240a2220a717ee0823dad81a502db39ce80cf6d59c9a4e915af61"
+      "bytes": 18310545,
+      "pages": 2062,
+      "sha256": "18a9fa4df80e4a4229953aed3ffbce4820a1b505d1ff44c06c80e474bedbd6ad"
     },
     {
       "id": "BYZ",
       "output": "library/pdfs/greek-nt-byz.pdf",
-      "bytes": 1959167,
+      "bytes": 1961742,
       "pages": 893,
-      "sha256": "123ee41bea4748f169928b22357b3acaa2db712938b043e7438cb83cc548c132"
+      "sha256": "80bd5761e2aefd17a322fd66b8696a809e9ccdf786bc3d47d1c76dac4b39e55d"
     },
     {
       "id": "TAGNT",
       "output": "library/pdfs/greek-nt-tagnt.pdf",
-      "bytes": 1916036,
+      "bytes": 1919738,
       "pages": 871,
-      "sha256": "cec984223791dc416d7befaac3d503d17eaf3934c009ee41d921e943056c3cad"
+      "sha256": "7d8c543d5992babdc8f74b1d1bc57f43ed865f336be5e32048a978aa6530c492"
     },
     {
       "id": "HEBMOD",
       "output": "library/pdfs/hebrew-bible-modern.pdf",
-      "bytes": 7459941,
-      "pages": 2603,
-      "sha256": "ef73a98eb755a5937bc5f06ad4bd83ee283daafe9afd005f62c2d12cea014859"
+      "bytes": 8087856,
+      "pages": 2611,
+      "sha256": "8a10e216b62e5dd22ee54519183d23c2a09d78df655d3050b497d064ce1b36b7"
     },
     {
       "id": "HEBSG",
       "output": "library/pdfs/hebrew-nt-salkinson-ginsburg.pdf",
-      "bytes": 5116409,
-      "pages": 678,
-      "sha256": "0cdacbdf7b23ff69a8c743ab314f8b9f0e555fe40f594cef045798758d7676a6"
+      "bytes": 5388506,
+      "pages": 697,
+      "sha256": "fb3322128304427bf9f317b19761f795c552526f987ebfb036edb15eb82e28ad"
     },
     {
       "id": "ARBVDV",
       "output": "library/pdfs/holy-bible-arabic-vdv.pdf",
-      "bytes": 28492348,
-      "pages": 3060,
-      "sha256": "40d26c2f1d9fbd800a740ea8c180a60f75e54757eb0c26519abd1d44e508084b"
+      "bytes": 29287755,
+      "pages": 3063,
+      "sha256": "3769ec8860fc29565b4ad6301b9ddecd858c49a7ba0603d04a2f9361b8462c8a"
     },
     {
       "id": "SPARV1909",
@@ -73,16 +73,16 @@
     {
       "id": "CUVS",
       "output": "library/pdfs/chinese-union-simplified.pdf",
-      "bytes": 10492537,
-      "pages": 2720,
-      "sha256": "ef7e9f31a62d2563a7bf1ef32bae92bfad674da9a9f6ebfe86086916b6a4b1e9"
+      "bytes": 11708357,
+      "pages": 2730,
+      "sha256": "af18ca54e09ce133df95371e9e9e6214d6f7598ac053dab133c3e3361aa366f1"
     },
     {
       "id": "CUVT",
       "output": "library/pdfs/chinese-union-traditional.pdf",
-      "bytes": 10771327,
-      "pages": 2754,
-      "sha256": "d1593488944364f27669b8b23d7b73b843d62563c43ad4a3243d183ac7823e98"
+      "bytes": 11992519,
+      "pages": 2758,
+      "sha256": "85707cef9fc3f2bbc6d3c666bdd9e24be3e532916cb9d43d4a09051a935ddf74"
     }
   ]
 }
