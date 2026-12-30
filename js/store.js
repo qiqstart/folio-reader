@@ -141,6 +141,50 @@ export async function resetBook(book, fileBlob, made, marks = null, coverBlob = 
   });
 }
 
+/** Replace an unused PDF only if its latest metadata and marks still allow it, all in one transaction. */
+export async function replaceUnusedBook(before, fileBlob, rebuild, hasPlaces) {
+  const changed = await tx(['books', 'files', 'marks'], 'readwrite', (t) =>
+    new Promise((resolve, reject) => {
+      const books = t.objectStore('books');
+      const marks = t.objectStore('marks');
+      const bookReq = books.get(before.id);
+      const marksReq = marks.index('bookId').getAll(IDBKeyRange.only(before.id));
+      let left = 2;
+      let failed = false;
+      const done = () => {
+        if (--left || failed) return;
+        try {
+          const latest = bookReq.result;
+          const rows = marksReq.result || [];
+          if (!latest || latest.gone || latest.title !== before.title || latest.size !== before.size ||
+              latest.fingerprint !== before.fingerprint || hasPlaces(latest) ||
+              rows.some((r) => r.strokes && r.strokes.length)) {
+            resolve(null);
+            return;
+          }
+          const next = rebuild(latest);
+          books.put(next);
+          t.objectStore('files').put({ id: before.id, blob: fileBlob });
+          for (const r of rows) marks.delete(r.key);
+          commit(t);
+          resolve(next);
+        } catch (err) {
+          failed = true;
+          t.abort();
+          reject(err);
+        }
+      };
+      bookReq.onsuccess = done;
+      marksReq.onsuccess = done;
+    }),
+  );
+  if (changed) {
+    drop(before.id);
+    dropText(before.id);
+  }
+  return changed;
+}
+
 /** The same PDF, read from its other end: its places, and its marks for the pages as they are called now. */
 export async function turnBook(book, marks) {
   drop(book.id);

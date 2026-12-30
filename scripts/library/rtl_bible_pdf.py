@@ -20,11 +20,15 @@ import json
 import os
 import re
 import shutil
+import sys
 import subprocess
 import tempfile
 import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import punctuation as punct  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
@@ -342,7 +346,7 @@ h1.testament {
   color: #6b2d22;
   margin: 0;
 }
-h2.book-title {
+.book-title {
   break-before: page;
   text-align: center;
   font-size: 20pt;
@@ -386,6 +390,7 @@ p.poem {
   padding-inline-start: 20pt;
   text-indent: -10pt;
 }
+.nw { white-space: nowrap; }
 .vn {
   font-size: 8.5pt;
   color: #6b5d4d;
@@ -397,6 +402,11 @@ p.poem {
 section.ar { font-family: Naskh, serif; font-size: 14.5pt; line-height: 1.95; }
 section.he { font-family: Heb, serif; font-size: 14.5pt; line-height: 1.75; }
 """
+
+
+def bind(text: str) -> str:
+    """Escape text and tie punctuation (and maqaf) to the word it belongs to."""
+    return punct.bind_html(escape(text), punct.RTL_CLOSING, punct.RTL_OPENING, {"־", "—", "–"})
 
 
 def build_html(books: list[dict], spec: dict) -> tuple[str, list[tuple[int, str]]]:
@@ -450,9 +460,9 @@ def build_html(books: list[dict], spec: dict) -> tuple[str, list[tuple[int, str]
             for blk in ch["blocks"]:
                 bt = blk["type"]
                 if bt == "heading":
-                    parts.append(f'<div class="sec-head">{escape(blk["text"])}</div>')
+                    parts.append(f'<div class="sec-head">{bind(blk["text"])}</div>')
                 elif bt == "hebrew_subtitle":
-                    parts.append(f'<p class="subtitle">{escape(blk["text"])}</p>')
+                    parts.append(f'<p class="subtitle">{bind(blk["text"])}</p>')
                 elif bt == "para":
                     verses = blk["verses"]
                     # Split into contiguous prose vs poetry runs
@@ -466,10 +476,10 @@ def build_html(books: list[dict], spec: dict) -> tuple[str, list[tuple[int, str]
                     for vn, txt in verses:
                         if vn is not None and is_poetry(b["id"], num, vn):
                             flush_prose()
-                            parts.append(f'<p class="poem"><span class="vn">{vn}</span> {escape(txt)}</p>')
+                            parts.append('<p class="poem">' + punct.bind_verse_number_html(f'<span class="vn">{vn}</span>', bind(txt)) + '</p>')
                         else:
                             vn_html = f'<span class="vn">{vn}</span> ' if vn is not None else ""
-                            prose_buf.append(f"{vn_html}{escape(txt)}")
+                            prose_buf.append(punct.bind_verse_number_html(vn_html, bind(txt)) if vn_html else bind(txt))
                     flush_prose()
 
     css = CSS.replace("FONTS", FONT_DIR.as_uri())

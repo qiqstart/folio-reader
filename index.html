@@ -139,5 +139,55 @@
 <input type="file" id="backup-input" accept=".zip,application/zip" hidden>
 
 <script type="module" src="js/main.js"></script>
+<style id="feedback-style">
+:root,
+body {
+  --feedback-accent: var(--fg);
+  --feedback-accent-text: var(--bg);
+  --feedback-bg: color-mix(in srgb, var(--bg) 20%, #fff);
+  --feedback-text: var(--fg);
+  --feedback-muted: color-mix(in srgb, var(--fg) 65%, var(--bg));
+  --feedback-border: color-mix(in srgb, var(--fg) 15%, var(--bg));
+  --feedback-radius: 22px;
+}
+body[data-theme='dark'],
+body[data-theme='color'],
+body[data-night] {
+  --feedback-bg: var(--panel);
+}
+[data-feedback-widget]::part(button) {
+  right: calc(var(--r) + 16px);
+  bottom: calc(var(--b) + 20px);
+}
+[data-feedback-widget]::part(toast) {
+  right: calc(var(--r) + 16px);
+  bottom: calc(var(--b) + 78px);
+}
+body[data-mode='reading'] [data-feedback-widget]::part(button) {
+  bottom: calc(var(--b) + 100px);
+}
+body[data-mode='reading'] [data-feedback-widget]::part(toast) {
+  bottom: calc(var(--b) + 158px);
+}
+body:has(#panel:not([hidden]), .pop:not([hidden])) [data-feedback-widget]::part(button) {
+  display: none;
+}
+</style>
+<script id="feedback-widget" src="https://feedback-sigma-ten.vercel.app/widget.js" data-app-key="app_e6969cda197ca2bcc9c63b93" data-theme="light" data-position="bottom-right" async></script>
+<script>
+(() => {
+  const body = document.body;
+  let last;
+  const sync = () => {
+    const theme = ['dark', 'color'].includes(body.dataset.theme) || body.hasAttribute('data-night') ? 'dark' : 'light';
+    if (!window.Feedback || theme === last) return;
+    window.Feedback.setTheme(theme);
+    last = theme;
+  };
+  document.getElementById('feedback-widget').addEventListener('load', sync);
+  new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ['data-theme', 'data-night'] });
+  sync();
+})();
+</script>
 </body>
 </html>

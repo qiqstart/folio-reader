@@ -8,13 +8,16 @@
 // are never replaced or wiped on upgrade.
 
 import * as store from './store.js';
-import { openPdf } from './pdfdoc.js';
+import { openPdf, readOutline } from './pdfdoc.js';
 import { saveShelves } from './arrange.js';
+import { fromFor, pagesFor, startOf } from './leaves.js';
+import { NUMS, pdfNames } from './text.js';
 
 const FLAG_V1 = 'folio-reader-starter-seeded';
 const FLAG_V2 = 'folio.starter.v2';
 const FLAG_V3 = 'folio.starter.v3';
 const FLAG_V4 = 'folio.starter.v4';
+const FLAG_LAYOUT = 'folio.layout.18';
 
 export const STARTER_SHELVES = [
   { id: 'bibles', name: 'Bibles' },
@@ -294,6 +297,137 @@ export async function migrateStarterV4(app) {
   return upgraded;
 }
 
+// Editions rebuilt for #18 (each Bible book on its own page, punctuation kept with its word).
+// Page numbers changed, so a stored copy is replaced only when nothing in it depends on a page:
+// no pen marks, highlights or notes, no bookmarks, and the reader has not moved past the start.
+// A copy that has any of those keeps its old PDF, and its marks stay on the right pages.
+export const LAYOUT_EDITIONS = [
+  { url: './starter/holy-bible-bsb.pdf', title: 'The Holy Bible (BSB)' },
+  { url: './starter/holy-bible-web.pdf', title: 'The Holy Bible (WEB)' },
+  { url: './starter/morning-and-evening.pdf', title: 'Morning and Evening' },
+  { url: './library/pdfs/hebrew-ot-wlc.pdf', title: 'Westminster Leningrad Codex' },
+  { url: './library/pdfs/hebrew-ot-tahot.pdf', title: 'STEPBible Hebrew Old Testament (TAHOT)' },
+  { url: './library/pdfs/greek-nt-byz.pdf', title: 'Byzantine Greek New Testament (Robinson–Pierpont)' },
+  { url: './library/pdfs/greek-nt-tagnt.pdf', title: 'STEPBible Greek New Testament (TAGNT)' },
+  { url: './library/pdfs/hebrew-bible-modern.pdf', title: 'Modern Hebrew Bible' },
+  { url: './library/pdfs/hebrew-nt-salkinson-ginsburg.pdf', title: 'Salkinson–Ginsburg Hebrew New Testament' },
+  { url: './library/pdfs/holy-bible-arabic-vdv.pdf', title: 'Smith–Van Dyck Arabic Bible' },
+  { url: './library/pdfs/chinese-union-simplified.pdf', title: '圣经 — 和合本（简体）' },
+  { url: './library/pdfs/chinese-union-traditional.pdf', title: '聖經 — 和合本（繁體）' },
+];
+
+function isLayoutSeeded() {
+  try {
+    return localStorage.getItem(FLAG_LAYOUT) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markLayoutSeeded() {
+  try {
+    localStorage.setItem(FLAG_LAYOUT, '1');
+  } catch {}
+}
+
+/** Does this book's metadata contain anything tied to a page number? RTL books start at the other end. */
+function hasLayoutPlaces(meta) {
+  if ((meta.bookmarks || []).length) return true;
+  if (Object.keys(meta.flagNames || {}).length || meta.own) return true;
+  const start = startOf(meta);
+  if ((meta.spread || 0) !== start) return true;
+  if (meta.near || (meta.back && meta.back.s !== start)) return true;
+  return false;
+}
+
+/** True when a stored book has nothing tied to a page number. */
+export async function unusedForLayout(meta) {
+  if (meta.gone || hasLayoutPlaces(meta)) return false;
+  const marks = await store.getMarks(meta.id);
+  return marks.size === 0;
+}
+
+/** The metadata of the rebuilt edition, keeping the book's id, shelf, direction and place in the bookcase. */
+export function layoutBookMeta(existing, { size, pages, fingerprint, outline, labels = null }) {
+  const next = {
+    ...existing,
+    size,
+    pages,
+    fingerprint,
+    outline: outline.slice(0, 400).map((o) => ({
+      ...o,
+      page: existing.turned && o.page ? pages + 1 - o.page : o.page,
+    })),
+  };
+  for (const k of ['side', 'near', 'back', 'nums']) delete next[k];
+  if (labels) next.nums = { v: NUMS, labels };
+  if (existing.turned) {
+    next.turned = pages;
+    next.pages = pagesFor(next);
+    const from = fromFor(next);
+    if (from === 1) delete next.from;
+    else next.from = from;
+    delete next.inner;
+  }
+  next.spread = startOf(next);
+  return next;
+}
+
+/**
+ * Layout migration (#18): give readers the rebuilt edition when their stored copy has no
+ * marks, bookmarks or reading position. Copies that do are left exactly as they are.
+ * The book keeps its id, shelf and place in the bookcase.
+ */
+export async function migrateLayoutEdition(app) {
+  if (isLayoutSeeded()) return [];
+  const live = await store.listBooks();
+  const upgraded = [];
+  let failed = false;
+  for (const edition of LAYOUT_EDITIONS) {
+    const matches = live.filter((m) => normTitle(m.title) === normTitle(edition.title));
+    for (const existing of matches) {
+      try {
+        if (!(await unusedForLayout(existing))) continue;
+        const res = await fetch(edition.url);
+        if (!res.ok) {
+          failed = true;
+          continue;
+        }
+        const blob = await res.blob();
+        if (blob.size === existing.size) continue;
+        const buf = await blob.arrayBuffer();
+        const doc = await openPdf(buf);
+        let data;
+        try {
+          data = {
+            size: blob.size,
+            pages: doc.numPages,
+            fingerprint: `${(doc.fingerprints && doc.fingerprints[0]) || ''}:${blob.size}`,
+            outline: await readOutline(doc),
+            labels: await pdfNames(doc),
+          };
+        } finally {
+          await doc.destroy();
+        }
+        // Check and write in one transaction using the latest metadata, in case another tab changed the book.
+        const changed = await store.replaceUnusedBook(existing, blob, (latest) => layoutBookMeta(latest, data), hasLayoutPlaces);
+        if (changed) upgraded.push(changed.title);
+      } catch (err) {
+        failed = true;
+        console.warn('layout edition upgrade skipped', edition.title, err);
+      }
+    }
+  }
+  if (upgraded.length) {
+    app.metas = await store.listBooks();
+    app.relayout();
+  }
+  if (!failed) markLayoutSeeded();
+  return upgraded;
+}
+  return upgraded;
+}
+
 export async function setupStarterShelf(app) {
   const btn = document.getElementById('starter-btn');
   const refresh = async () => {
@@ -335,6 +469,11 @@ export async function setupStarterShelf(app) {
     await migrateStarterV3(app);
   } catch (err) {
     console.error('starter shelf v3', err);
+  }
+  try {
+    await migrateLayoutEdition(app);
+  } catch (err) {
+    console.error('layout edition', err);
   }
   try {
     await migrateStarterV4(app);
