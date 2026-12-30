@@ -1,0 +1,1 @@
+Fix: the open book no longer stays stretched after switching apps on iPad. Folio now checks the canvas size when the app comes back (visibilitychange, pageshow, focus, orientationchange, visualViewport resize, ResizeObserver) and on every frame, and redraws at the canvas's displayed size when the window changed without a resize event (#22).

@@ -1,0 +1,1 @@
+- Feedback button, using the shared feedback widget, on the shelf and in the reader (#14).

@@ -208,8 +208,10 @@ class App {
   }
 
   resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    // the canvas fills the window (css #stage: fixed, inset 0, 100%), so its box is the size to draw at
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
+    if (!(w > 0 && h > 0)) return; // (nothing to draw into: hidden, or not laid out yet)
     this.w = w;
     this.h = h;
     this.lightRate = 30; // how often a second moving light is drawn; frame() lowers it where the device can't keep up
@@ -1347,6 +1349,13 @@ class App {
   bindInput() {
     const c = this.canvas;
     window.addEventListener('resize', () => this.resize());
+    // a size change the window did not report: look again whenever the app is shown, turned or focused
+    const sync = () => this.syncSize();
+    window.addEventListener('orientationchange', sync);
+    window.addEventListener('pageshow', sync);
+    window.addEventListener('focus', sync);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', sync);
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(c);
     // moved to another screen: the same size, but other pixels
     const watch = () =>
       matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => (this.resize(), watch()), { once: true });
@@ -1400,6 +1409,7 @@ class App {
       if (document.hidden) this.saveNow();
       else {
         this.lastT = performance.now() / 1000;
+        this.syncSize(); // (the window may have changed size while the app was away)
         this.invalidate();
       }
     });
@@ -1777,6 +1787,24 @@ class App {
     return true;
   }
 
+  /**
+   * Draws at the size the canvas is shown at now, if that is not the size it was last set to. The window `resize`
+   * event is the usual cue, but an iPad may change the window while the app is in the background (turned, Split View,
+   * Stage Manager, the app switcher) without sending it; the canvas is then stretched to the new shape. So the size is
+   * also checked when the app comes back, and on every frame.
+   */
+  syncSize() {
+    if (this.renderer.xr && this.renderer.xr.isPresenting) return; // (in VR the headset sets the size)
+    const c = this.canvas;
+    const w = c.clientWidth || window.innerWidth;
+    const h = c.clientHeight || window.innerHeight;
+    if (!(w > 0 && h > 0)) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    // (the drawing buffer three.js made for that size, unless something else resized the canvas meanwhile)
+    if (w === this.w && h === this.h && c.width === Math.floor(w * ratio) && c.height === Math.floor(h * ratio) && this.renderer.getPixelRatio() === ratio && this.camera.aspect === w / h) return;
+    this.resize();
+  }
+
   // ================================================================= loop
   frame(tms, fromXR = false) {
     // in VR the headset drives the frames (renderer.setAnimationLoop); the window's own frames wait
@@ -1786,6 +1814,7 @@ class App {
       requestAnimationFrame((t) => this.frame(t));
     }
     if (document.hidden && !inVR) return;
+    if (!inVR) this.syncSize();
     const t = tms / 1000;
     const gap = t - this.lastT;
     const dt = Math.min(0.05, Math.max(0, gap)) * this.timeScale;

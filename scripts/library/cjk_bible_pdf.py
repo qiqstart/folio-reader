@@ -17,12 +17,16 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import punctuation as punct  # noqa: E402
 REPO_ROOT = HERE.parent.parent
 CACHE_ROOT = Path("/tmp/folio-library-cache")
 
@@ -111,7 +115,45 @@ def clean(text: str) -> str:
     # Keep the reverential space before 神 in the simplified text; collapse runs of spaces.
     while "  " in text:
         text = text.replace("  ", " ")
-    return escape(text)
+    return punct.bind_html(escape(text), punct.CJK_CLOSING, punct.CJK_OPENING)
+
+
+def numbered(prefix: str, text: str) -> str:
+    """Verse number plus text, kept together at the start of the verse."""
+    return punct.bind_verse_number_html(prefix, text) if prefix else text
+
+
+CLOSING_START = punct.CJK_CLOSING
+OPENING_ONLY = punct.CJK_OPENING
+
+
+def merge_poem_lines(lines: list[list]) -> list[list]:
+    """lines: [level, prefix, text, raw]. Join lines that are only punctuation, or
+    that start with closing punctuation, to the line before; join a line that is
+    only an opening bracket to the line after it. raw is the unescaped text."""
+    out: list[list] = []
+    pending = None  # an opening-bracket-only line waiting for the next line
+    for lvl, prefix, text, raw in lines:
+        raw_s = raw.strip()
+        if pending is not None:
+            plvl, pprefix, ptext, praw = pending
+            prefix = pprefix + prefix
+            text = ptext + text
+            raw_s = praw.strip() + raw_s
+            pending = None
+        if raw_s and all(c in OPENING_ONLY for c in raw_s):
+            pending = [lvl, prefix, text, raw_s]
+            continue
+        if out and raw_s and raw_s[0] in CLOSING_START and not prefix:
+            out[-1][2] += punct.WJ + text
+            continue
+        if out and not prefix and punct._visible(out[-1][2])[-1:] in OPENING_ONLY:
+            out[-1][2] += text
+            continue
+        out.append([lvl, prefix, text, raw_s])
+    if pending is not None:
+        out.append(pending)
+    return out
 
 
 def build_html(books: list[dict], spec: dict, font_files: dict) -> tuple[str, list[tuple[int, str]], set[str]]:
@@ -154,14 +196,22 @@ def build_html(books: list[dict], spec: dict, font_files: dict) -> tuple[str, li
 
             prose: list[str] = []
             poem_open = False
+            poem_lines: list[list] = []
 
             def flush_prose():
                 if prose:
                     parts.append('<p class="prose">' + "".join(prose) + "</p>")
                     prose.clear()
 
+            def flush_poem_lines():
+                if poem_lines:
+                    for lvl, prefix, text, raw in merge_poem_lines(poem_lines):
+                        parts.append(f'<p class="poem l{lvl}">{numbered(prefix, text)}</p>')
+                    poem_lines.clear()
+
             def close_poem():
                 nonlocal poem_open
+                flush_poem_lines()
                 if poem_open:
                     parts.append("</div>")
                     poem_open = False
@@ -175,10 +225,15 @@ def build_html(books: list[dict], spec: dict, font_files: dict) -> tuple[str, li
                     txt = "".join(c if isinstance(c, str) else c.get("text", "") for c in item.get("content", [])).strip()
                     if txt:
                         cls = "sec-head" if t == "heading" else "subtitle"
-                        parts.append(f'<p class="{cls}">{clean(txt)}</p>')
+                        # Amos headings in the simplified text start with a dash ("—亚兰"); keep it.
+                        htxt = clean(txt)
+                        if txt.startswith("—"):
+                            htxt = escape(txt[0]) + punct.WJ + clean(txt[1:])
+                        parts.append(f'<p class="{cls}">{htxt}</p>')
                 elif t == "line_break":
                     flush_prose()
                     if item.get("paragraph") is None and poem_open:
+                        flush_poem_lines()
                         parts.append('<div class="stanza-gap"></div>')
                     elif item.get("paragraph") is not None:
                         close_poem()
@@ -198,7 +253,7 @@ def build_html(books: list[dict], spec: dict, font_files: dict) -> tuple[str, li
                                 number_done = True
                             lvl = min(3, max(1, seg["poem"]))
                             if text.strip() or prefix:
-                                parts.append(f'<p class="poem l{lvl}">{prefix}{clean(text.strip())}</p>')
+                                poem_lines.append([lvl, prefix, clean(text.strip()), text.strip()])
                         else:
                             close_poem()
                             if text.strip() or not number_done:
@@ -206,7 +261,7 @@ def build_html(books: list[dict], spec: dict, font_files: dict) -> tuple[str, li
                                 if not number_done:
                                     prefix = vn(item.get("number"))
                                     number_done = True
-                                prose.append(prefix + clean(text))
+                                prose.append(numbered(prefix, clean(text)))
                 first_block = False
             flush_prose()
             close_poem()
@@ -267,6 +322,7 @@ h2.book-title {
 h3.ch-landmark { }
 .sec-head { font-size: 13pt; font-weight: bold; margin: 9pt 0 3pt; break-after: avoid; text-indent: 0; }
 p.subtitle { font-size: 12pt; color: #5e5347; margin: 2pt 0 5pt; break-after: avoid; text-indent: 0; }
+.nw { white-space: nowrap; }
 p.prose { margin: 0 0 4pt; text-align: justify; text-indent: 2em; orphans: 2; widows: 2; }
 .poetry { margin: 2pt 0 5pt; }
 p.poem { margin: 0 0 1.5pt; text-align: left; text-indent: -1em; padding-left: 3em; }
