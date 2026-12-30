@@ -1,0 +1,1 @@
+2026-12-30: Rebuilt the Bible PDFs for #18 and added line-by-line layout tests. Unused stored copies are upgraded to the new edition; copies with marks, bookmarks or a reading position keep the old PDF. See docs/2026-12-30-pdf-layout-ink.md.
