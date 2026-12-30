@@ -22,6 +22,9 @@ import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import punctuation as punct  # noqa: E402
+
 from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.styles import ParagraphStyle
@@ -455,7 +458,7 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
             def flush_prose():
                 nonlocal prose_buf, first_para_in_section
                 if prose_buf:
-                    joined = " ".join(p.strip() for p in prose_buf if p.strip())
+                    joined = punct.join_pieces(prose_buf)
                     if joined:
                         st = st_prose_first if first_para_in_section else st_prose
                         story.append(Paragraph(joined, st))
@@ -474,7 +477,7 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
                             parts.append(c)
                         elif isinstance(c, dict) and "text" in c:
                             parts.append(c["text"])
-                    htxt = " ".join(parts).strip()
+                    htxt = punct.bind_latin(" ".join(parts).strip())
                     if htxt:
                         story.append(Paragraph(esc(htxt), st_heading))
                         first_para_in_section = True
@@ -488,7 +491,7 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
                             parts.append(c)
                         elif isinstance(c, dict) and "text" in c:
                             parts.append(c["text"])
-                    stxt = " ".join(parts).strip()
+                    stxt = punct.bind_latin(" ".join(parts).strip())
                     if stxt:
                         story.append(Paragraph(esc(stxt), st_subtitle))
                         first_para_in_section = True
@@ -512,17 +515,18 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
                         vnum_emitted = False
                         cur_level = 1
                         cur_parts: list[str] = []
+                        lines = punct.LineJoiner()
 
                         def flush_poem_line():
                             nonlocal cur_parts, vnum_emitted
-                            txt = " ".join(p.strip() for p in cur_parts if p.strip()).strip()
+                            txt = punct.join_pieces(cur_parts)
                             if txt:
                                 prefix = ""
                                 if not vnum_emitted and vnum is not None:
                                     prefix = verse_num_markup(vnum)
                                     vnum_emitted = True
                                 lvl = min(3, max(1, cur_level))
-                                story.append(Paragraph(prefix + txt, st_poem[lvl]))
+                                lines.add(lvl, prefix + txt)
                             cur_parts = []
 
                         for c in vcontent:
@@ -538,6 +542,8 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
                                         cur_level = int(c["poem"])
                                     cur_parts.append(esc(c["text"]))
                         flush_poem_line()
+                        for lvl, txt in lines.finish():
+                            story.append(Paragraph(txt, st_poem[lvl]))
                         first_para_in_section = True
                     else:
                         if in_poetry:
@@ -549,7 +555,7 @@ def build_bible_pdf(out_path: Path, spec: dict | None = None):
                                 vparts.append(esc(c))
                             elif isinstance(c, dict) and "text" in c:
                                 vparts.append(esc(c["text"]))
-                        vtxt = " ".join(p.strip() for p in vparts if p.strip()).strip()
+                        vtxt = punct.join_pieces(vparts)
                         if vtxt:
                             prefix = verse_num_markup(vnum) if vnum is not None else ""
                             prose_buf.append(prefix + vtxt)

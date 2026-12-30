@@ -100,8 +100,8 @@ class Manifest(unittest.TestCase):
 
 class ChinesePipelineTests(unittest.TestCase):
     editions = {
-        "CUVS": ("cmn_cu1", "cmn-cu89s", "SC", "library/pdfs/chinese-union-simplified.pdf", "起初", (2720, 4)),
-        "CUVT": ("cmn_cuv", "cmn-cu89t", "TC", "library/pdfs/chinese-union-traditional.pdf", "起初", (2754, 4)),
+        "CUVS": ("cmn_cu1", "cmn-cu89s", "SC", "library/pdfs/chinese-union-simplified.pdf", "起初", (2730, 4)),
+        "CUVT": ("cmn_cuv", "cmn-cu89t", "TC", "library/pdfs/chinese-union-traditional.pdf", "起初", (2758, 4)),
     }
 
     def test_chinese_manifest_entries_are_opt_in_public_domain(self):
@@ -160,10 +160,14 @@ class ChinesePipelineTests(unittest.TestCase):
             (1, "旧 约"), (2, "诗篇"), (3, "第 1 篇"), (3, "第 23 篇"),
             (1, "新 约"), (2, "约翰福音"),
         ])
-        self.assertIn("起初， 神。", html)
-        self.assertIn("耶和华是我的牧者，</p>", html)
-        self.assertIn('<p class="poem l2">我必不致缺乏。</p>', html)
-        self.assertIn("太初有道 &amp; &lt; &gt;", html)
+        # Punctuation is tied to its word with U+2060 word joiners, and a verse number
+        # is kept with the first character of its verse (#18). Compare the text itself.
+        plain = html.replace("\u2060", "").replace('<span class="nw">', "").replace("</span>", "")
+        self.assertIn("起初， 神。", plain)
+        self.assertIn("耶和华是我的牧者，</p>", plain)
+        self.assertIn('<p class="poem l2">我必不致缺乏。</p>', plain)
+        self.assertIn("太初有道 &amp; &lt; &gt;", plain)
+        self.assertIn('<span class="nw"><span class="vn">1</span>\u2060起</span>', html)
         self.assertIn("line-break: strict", html)
         self.assertTrue(set("诗篇起初耶和华约翰福音").issubset(cjk_bible_pdf.collect_chars(books, spec)))
 
@@ -226,6 +230,57 @@ class ChinesePipelineTests(unittest.TestCase):
                     psalm = next(n for level, title, n in toc if level == 3 and title == "第 23 篇")
                     self.assertIn("牧者", doc[psalm - 1].get_text())
 
+
+
+class LayoutTests(unittest.TestCase):
+    """qiqstart/folio-reader#18: books start on their own page, and punctuation stays with its word."""
+
+    editions = {
+        "BSB": ("starter/holy-bible-bsb.pdf", False, False),
+        "WEB": ("starter/holy-bible-web.pdf", False, False),
+        "ME": ("starter/morning-and-evening.pdf", False, False),
+        "SPARV1909": ("library/pdfs/santa-biblia-rv1909.pdf", False, False),
+        "BYZ": ("library/pdfs/greek-nt-byz.pdf", False, False),
+        "TAGNT": ("library/pdfs/greek-nt-tagnt.pdf", False, False),
+        "CUVS": ("library/pdfs/chinese-union-simplified.pdf", False, False),
+        "CUVT": ("library/pdfs/chinese-union-traditional.pdf", False, False),
+        "OSHB": ("library/pdfs/hebrew-ot-wlc.pdf", True, False),
+        "TAHOT": ("library/pdfs/hebrew-ot-tahot.pdf", True, False),
+        "HEBMOD": ("library/pdfs/hebrew-bible-modern.pdf", True, False),
+        "HEBSG": ("library/pdfs/hebrew-nt-salkinson-ginsburg.pdf", True, False),
+        "ARBVDV": ("library/pdfs/holy-bible-arabic-vdv.pdf", True, True),
+    }
+
+    def test_punctuation_binding(self):
+        sys.path.insert(0, str(HERE))
+        import punctuation as punct
+
+        self.assertEqual(punct.bind_latin("word , next"), "word, next")
+        self.assertIn("\u00a0", punct.bind_latin("earth — void"))
+        self.assertEqual(punct.bind_latin("said “ hello"), "said “hello")
+        joined = punct.bind_verse_number_html('<span class="vn">1</span> ', "In the beginning")
+        self.assertIn("nw", joined)
+
+    def test_generated_pdfs_line_by_line(self):
+        try:
+            import pymupdf  # noqa: F401
+        except ImportError:
+            self.skipTest("pymupdf is not installed")
+        sys.path.insert(0, str(HERE))
+        import pdf_lines
+
+        for bid, (rel, rtl, arabic) in self.editions.items():
+            with self.subTest(book=bid):
+                path = build.REPO_ROOT / rel
+                self.assertTrue(path.exists(), rel)
+                books, problems = pdf_lines.book_start_problems(path)
+                if bid != "ME":
+                    self.assertGreaterEqual(books, 27, bid)
+                self.assertEqual(problems, [], f"{bid} books that do not start at the top of a page")
+                found = pdf_lines.scan_layout(path, rtl, arabic=arabic)
+                self.assertEqual(found["start"], [], f"{bid} lines starting with closing punctuation")
+                self.assertEqual(found["end"], [], f"{bid} lines ending with an opening quote or bracket")
+                self.assertEqual(found["verse"], [], f"{bid} verse numbers left at the end of a line")
 
 if __name__ == "__main__":
     unittest.main()

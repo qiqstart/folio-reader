@@ -1,0 +1,1 @@
+Bible books now start on their own page, and punctuation stays with its word. Rebuilt BSB, WEB, Morning and Evening, and the Greek, Hebrew, Arabic and Chinese library Bibles. Readers who already have marks, bookmarks or a reading position keep their old copy (#18).
