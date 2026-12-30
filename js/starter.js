@@ -16,6 +16,7 @@ import { NUMS, pdfNames } from './text.js';
 const FLAG_V1 = 'folio-reader-starter-seeded';
 const FLAG_V2 = 'folio.starter.v2';
 const FLAG_V3 = 'folio.starter.v3';
+const FLAG_V4 = 'folio.starter.v4';
 const FLAG_LAYOUT = 'folio.layout.18';
 
 export const STARTER_SHELVES = [
@@ -105,6 +106,20 @@ function isV3Seeded() {
 function markV3Seeded() {
   try {
     localStorage.setItem(FLAG_V3, '1');
+  } catch {}
+}
+
+function isV4Seeded() {
+  try {
+    return localStorage.getItem(FLAG_V4) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markV4Seeded() {
+  try {
+    localStorage.setItem(FLAG_V4, '1');
   } catch {}
 }
 
@@ -243,6 +258,44 @@ export async function migrateStarterV3(app) {
   return addedTitles;
 }
 
+/**
+ * v4 migration: upgrade existing readers' stored BSB and WEB PDFs in-place to the
+ * zero-reflow cross-referenced editions. Only upgrades when the new PDF has the exact
+ * same page count as the stored copy, and passes marks = null to store.resetBook so
+ * all existing pen strokes, highlights, bookmarks, and reading positions stay intact.
+ */
+export async function migrateStarterV4(app) {
+  if (isV4Seeded()) return [];
+  const targets = STARTERS.filter((s) => V3_ENGLISH_TITLES.has(normTitle(s.title)));
+  const live = await store.listBooks();
+  const upgraded = [];
+  for (const s of targets) {
+    const existing = live.find((m) => normTitle(m.title) === normTitle(s.title));
+    if (!existing) continue;
+    try {
+      const res = await fetch(s.url);
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      if (blob.size === existing.size) continue;
+      const doc = await openPdf(await blob.arrayBuffer());
+      const pages = doc.numPages;
+      await doc.destroy();
+      if (existing.pages && pages !== existing.pages) {
+        console.warn('starter v4: skipping upgrade because page count changed', s.title, existing.pages, pages);
+        continue;
+      }
+      await store.resetBook({ ...existing, size: blob.size }, blob, {}, null);
+      upgraded.push(s.title);
+    } catch (err) {
+      console.warn('starter v4 upgrade skipped for', s.title, err);
+    }
+  }
+  if (upgraded.length) {
+    app.metas = await store.listBooks();
+  }
+  markV4Seeded();
+  return upgraded;
+}
 
 // Editions rebuilt for #18 (each Bible book on its own page, punctuation kept with its word).
 // Page numbers changed, so a stored copy is replaced only when nothing in it depends on a page:
@@ -372,6 +425,8 @@ export async function migrateLayoutEdition(app) {
   if (!failed) markLayoutSeeded();
   return upgraded;
 }
+  return upgraded;
+}
 
 export async function setupStarterShelf(app) {
   const btn = document.getElementById('starter-btn');
@@ -419,6 +474,11 @@ export async function setupStarterShelf(app) {
     await migrateLayoutEdition(app);
   } catch (err) {
     console.error('layout edition', err);
+  }
+  try {
+    await migrateStarterV4(app);
+  } catch (err) {
+    console.error('starter shelf v4', err);
   }
   await refresh();
 }

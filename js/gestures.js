@@ -463,6 +463,7 @@ export class Gestures {
     }
     this.app.clearPeek();
     if (this.tapLit(x, y)) return;
+    if (this.tapLink && this.tapLink(x, y)) return;
     const now = at || performance.now();
     if (this.onDesk(x, y)) return type === 'mouse' ? this.app.ui.pokeChrome() : this.app.ui.toggleChrome();
     // Twice on the text: closer, or back. The first tap has been answered already (nobody waits for a page to turn), so

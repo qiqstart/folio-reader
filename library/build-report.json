@@ -3,16 +3,16 @@
     {
       "id": "BSB",
       "output": "starter/holy-bible-bsb.pdf",
-      "bytes": 6235968,
+      "bytes": 5324678,
       "pages": 3768,
-      "sha256": "711ea56eb59932e5d680994db738d1e8f938344aad9dc435f0c42fc32e86fc0b"
+      "sha256": "9763c6bf02de1852b1b89dd67a7f6cfd3e1a20e36bcbb145d61f3366c2fcf0d5"
     },
     {
       "id": "WEB",
       "output": "starter/holy-bible-web.pdf",
-      "bytes": 5856965,
+      "bytes": 5089366,
       "pages": 3474,
-      "sha256": "2180e33d4d56d2da3d0e6d37b71f653553424838a5fff83c5cbdfe33b6d437d7"
+      "sha256": "3a007231c691582155dfbb811c35ab611c7a921b3e9bcad29a748c9435412c31"
     },
     {
       "id": "OSHB",

@@ -27,6 +27,7 @@ import { Turning } from './turning.js';
 import { Gestures } from './gestures.js';
 import { View } from './reader-view.js';
 import { Words } from './words.js';
+import { Links } from './links.js';
 import { Notes } from './note.js';
 import { Thumbs } from './thumbs.js';
 import { clamp, lerp, seg, easeInOutCubic, easeOutCubic, easeInOutSine, smoothDamp, smoothstep } from './anim.js';
@@ -245,6 +246,7 @@ export class Reader {
         this.doc = doc;
         this.docs = [doc];
         this.readText(doc);
+        this.openLinks(doc);
         if (this.meta.size / d.pages > 24e3) this.moreHands(); // (pictures of pages, then)
         // your place first, then the pages seen while opening
         this.prefetchSpread(this.sTarget, 0);
@@ -288,6 +290,7 @@ export class Reader {
     this.saveSpread(); // (as long as it is known where you were)
     if (this.follow) this.followEnd();
     this.ink && this.ink.cancel();
+    this.closeLinks();
     this.closeText();
     this.tool = null;
     this.drawing = this.gesture = null;
@@ -991,6 +994,7 @@ export class Reader {
 
 
   onSpreadChanged() {
+    this.warmVisibleLinks && this.warmVisibleLinks();
     if (this.finger && !this.fan) {
       if (this.s === this.finger.s) {
         // back where you were (page by page)
@@ -1268,7 +1272,7 @@ export class Reader {
 // The reader's parts, each in its own module, joined into one class: the fit (reader-fit.js), one page or both
 // (reader-view.js), the pages' images (pages.js) and small pictures (thumbs.js), turning leaves (turning.js), gestures
 // (gestures.js) and the words (words.js).
-for (const part of [ReaderFit, View, Pages, Turning, Gestures, Words, Notes, Thumbs]) {
+for (const part of [ReaderFit, View, Pages, Turning, Gestures, Words, Notes, Thumbs, Links]) {
   const props = Object.getOwnPropertyDescriptors(part.prototype);
   delete props.constructor;
   Object.defineProperties(Reader.prototype, props);
