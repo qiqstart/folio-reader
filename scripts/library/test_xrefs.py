@@ -25,7 +25,10 @@ class XrefsPipelineTest(unittest.TestCase):
         self.assertEqual(xrefs.target_start_osis("Rom.1.19-20"), "Rom.1.19")
 
     def test_bsb_and_web_sidecars_and_goto_links(self):
-        import pymupdf
+        try:
+            import pymupdf
+        except ImportError:
+            self.skipTest("pymupdf is not installed")
 
         refs_path = xrefs.XREFS_DIR / "refs.json"
         self.assertTrue(refs_path.exists(), "library/xrefs/refs.json missing")
