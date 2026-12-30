@@ -8,6 +8,7 @@ import { firstInside, pageOf } from './leaves.js';
 import { notesOn } from './textmarks.js';
 import { clearing, $, esc, field, typing } from './ui-common.js';
 import { wordsUnder } from './words.js';
+import { lookupPickedWord } from './strongs.js';
 
 const AT_ONCE = 120; // rows of finds laid out at a time
 
@@ -29,12 +30,22 @@ export class BookUI {
       }
       if (b.dataset.mark) return r.markPicked(b.dataset.mark);
       const text = r.pickedText();
+      if (b.dataset.act === 'study') {
+        if (this._studyInfo) this.showStudyCard(this._studyInfo);
+        return;
+      }
       if (b.dataset.act === 'find') {
         r.dropPicked();
         return this.openSearch(text);
       }
       this.copyPicked();
     });
+    const cardEl = $('study-card');
+    if (cardEl) {
+      cardEl.addEventListener('click', (e) => {
+        if (e.target.closest('[data-study-close]')) this.hideStudyCard();
+      });
+    }
     const xrefsEl = $('xrefs');
     if (xrefsEl) {
       xrefsEl.addEventListener('click', (e) => {
@@ -380,13 +391,64 @@ export class BookUI {
       nameIt(b, `Highlight, ${c.name.toLowerCase()}`);
     }
     this.closePopovers();
+    const studyBtn = el.querySelector('[data-act="study"]');
+    this._studyInfo = null;
+    if (studyBtn) studyBtn.hidden = true;
     el.hidden = false;
     this.placePicked();
+
+    const picked = !lit && this.app.reader.picked;
+    if (picked && studyBtn) {
+      lookupPickedWord(this.app.reader.meta, picked).then((info) => {
+        if (!info || this.app.reader.picked !== picked || el.hidden) return;
+        this._studyInfo = info;
+        studyBtn.textContent = info.gloss ? `${info.code} · ${info.gloss}` : info.code;
+        studyBtn.hidden = false;
+        this.placePicked();
+      });
+    }
   }
 
   hidePicked() {
     $('picked').hidden = true;
+    this._studyInfo = null;
+    this.hideStudyCard();
     this.hideXrefs();
+  }
+
+  // ------------------------------------------------------------------ Strong's word study card
+  showStudyCard(info) {
+    const el = $('study-card');
+    if (!el || !info) return;
+    const defHtml = info.def ? `<p class="study-def">${esc(info.def)}</p>` : '';
+    el.innerHTML =
+      `<div class="study-head"><span class="study-code">${esc(info.code)}</span><span class="study-word">${esc(info.word)}</span><button type="button" class="study-close" data-study-close aria-label="Close">×</button></div>` +
+      `<div class="study-orig"><span class="study-lemma" dir="auto">${esc(info.lemma)}</span>${info.translit ? `<span class="study-translit">${esc(info.translit)}</span>` : ''}</div>` +
+      `<div class="study-gloss">${esc(info.gloss)}</div>` +
+      defHtml +
+      `<div class="study-attr">BSB Tables (PD) · STEPBible Lexicon (CC BY 4.0)</div>`;
+    el.hidden = false;
+    const box = this.app.reader.pickedBox();
+    const w = el.offsetWidth || 280;
+    const h = el.offsetHeight || 160;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (box) {
+      const left = Math.round(clamp((box.l + box.r) / 2 - w / 2, 10, W - w - 10));
+      const under = box.b + 18;
+      const over = box.t - h - 18;
+      const top = Math.round(under + h < H - 10 ? under : over > 10 ? over : clamp(under, 10, H - h - 10));
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+    } else {
+      el.style.left = `${Math.round((W - w) / 2)}px`;
+      el.style.top = `${Math.round(clamp(H * 0.25, 16, H - h - 16))}px`;
+    }
+  }
+
+  hideStudyCard() {
+    const el = $('study-card');
+    if (el) el.hidden = true;
   }
 
   // ------------------------------------------------------------------ cross-references & internal links
