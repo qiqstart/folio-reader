@@ -21,6 +21,9 @@ import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "library"))
+import punctuation as punct  # noqa: E402
+
 from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.styles import ParagraphStyle
@@ -551,7 +554,9 @@ def md_inline_to_rml(text: str) -> str:
     text = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", text)
     text = re.sub(r"\*([^*]+)\*", r"<i>\1</i>", text)
     text = re.sub(r"(?<!\w)_([^_]+)_(?!\w)", r"<i>\1</i>", text)
-    return text
+    # Keep punctuation with its word (#18): no space before closing punctuation,
+    # none after an opening quote, and a dash stays with its neighbours.
+    return punct.bind_latin(text, glue_after_dash=True)
 
 
 def parse_spurgeon_day(md_path: Path) -> tuple[str, list[tuple[str, str, list[str]]]]:

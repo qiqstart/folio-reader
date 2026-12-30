@@ -11,9 +11,13 @@ within Folio's 400-entry outline limit).
 from __future__ import annotations
 
 import json
+import sys
 import os
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import punctuation as punct  # noqa: E402
 
 from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
@@ -235,7 +239,7 @@ def build_greek_bible_pdf(out_path: Path, spec: dict) -> tuple[int, int]:
                 if not txt:
                     continue
                 v_parts.append(
-                    f'<super><font name="NotoSerif-Bold" size="8.5" color="#6b5d4d">{v_idx}</font></super> {xml_escape(txt)}'
+                    f'<super><font name="NotoSerif-Bold" size="8.5" color="#6b5d4d">{v_idx}</font></super>&nbsp;{xml_escape(punct.bind_latin(txt))}'
                 )
             for i in range(0, len(v_parts), 5):
                 story.append(Paragraph(" ".join(v_parts[i : i + 5]), st_body))

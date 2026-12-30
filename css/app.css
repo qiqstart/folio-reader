@@ -2096,6 +2096,90 @@ body[data-mode='shelf']:has(#empty:not([hidden])) #starter-btn {
   bottom: calc(22% + env(safe-area-inset-bottom, 0px));
 }
 
+/* Cross-reference popover and internal link back pill (#16) */
+#xrefs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 210px;
+  max-width: min(310px, calc(100vw - 24px));
+  padding: 10px 12px 9px;
+  border-radius: 14px;
+  z-index: 14;
+}
+#xrefs[hidden] {
+  display: none;
+}
+.xref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.xref-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.xref-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted, var(--fg));
+  font-size: 17px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.xref-close:hover {
+  background: var(--fill);
+}
+.xref-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.xref-chip {
+  border: 1px solid var(--hair, rgba(120, 105, 90, 0.25));
+  background: var(--fill, rgba(120, 105, 90, 0.1));
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.xref-chip:hover,
+.xref-chip:active {
+  background: var(--fill2, rgba(120, 105, 90, 0.22));
+}
+.xref-attr {
+  font-size: 10.5px;
+  opacity: 0.65;
+  color: var(--fg);
+}
+#link-back {
+  position: fixed;
+  left: 16px;
+  bottom: max(64px, calc(env(safe-area-inset-bottom, 0px) + 56px));
+  z-index: 12;
+  border: 1px solid var(--hair, rgba(120, 105, 90, 0.28));
+  background: var(--panel);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+#link-back[hidden] {
+  display: none;
+}
+
 /* Strong's word study button & lexicon card (#16) */
 #picked .study-pill {
   border: 0;

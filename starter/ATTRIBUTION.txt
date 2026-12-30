@@ -82,6 +82,15 @@ library/pdfs/chinese-union-traditional.pdf
   Source: eBible.org (cmn-cu89t) via Free Use Bible API (https://bible.helloao.org, translation cmn_cuv).
   Fonts: Noto Serif CJK TC (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerifCJK.txt).
 
+Bible Cross-References (BSB and WEB)
+------------------------------------
+Source: OpenBible.info Cross References
+URL: https://www.openbible.info/labs/cross-references/
+License: Creative Commons Attribution (CC BY)
+Notes: Derived primarily from the public-domain Treasury of Scripture Knowledge,
+ranked by community votes (top 5 cross-references per verse). Embedded as
+zero-reflow PDF GoTo link annotations and JSON sidecars in library/xrefs/.
+
 Strong's Tagging for Berean Standard Bible (BSB)
 ------------------------------------------------
 Source: Berean Standard Bible Translation Tables (bsb_tables.tsv)
