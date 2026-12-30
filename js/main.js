@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { Shelf, SHELF_Z } from './shelf.js';
+import { setupVR } from './vr.js';
 import { Reader } from './reader.js';
 import { Lighting } from './lighting.js';
 import { Palette, WALLS } from './palette.js';
@@ -148,6 +149,7 @@ class App {
     this.ui.syncLight(this.lighting);
     store.persist();
     requestAnimationFrame((t) => this.frame(t));
+    setupVR(this).catch((err) => console.warn('VR', err));
     setTimeout(() => this.reader.warm(), 1500); // the open book's parts and shaders, before the first one opens
   }
 
@@ -1776,9 +1778,14 @@ class App {
   }
 
   // ================================================================= loop
-  frame(tms) {
-    requestAnimationFrame((t) => this.frame(t));
-    if (document.hidden) return;
+  frame(tms, fromXR = false) {
+    // in VR the headset drives the frames (renderer.setAnimationLoop); the window's own frames wait
+    const inVR = !!(this.vr && this.vr.presenting);
+    if (!fromXR) {
+      if (inVR) return;
+      requestAnimationFrame((t) => this.frame(t));
+    }
+    if (document.hidden && !inVR) return;
     const t = tms / 1000;
     const gap = t - this.lastT;
     const dt = Math.min(0.05, Math.max(0, gap)) * this.timeScale;
@@ -1821,7 +1828,11 @@ class App {
       this.dirty = 1;
       this.lightOnly = true;
     }
-    if (this.dirty > 0) {
+    if (inVR) {
+      this.vr.update();
+      this.dirty = 0;
+      this.draw();
+    } else if (this.dirty > 0) {
       this.lastRenderT = t;
       this.dirty--;
       this.draw();
@@ -1829,9 +1840,19 @@ class App {
     if (this.reader.isOpen) this.reader.carrier.step(busy);
   }
 
+  /** VR: straight to the headset's eyes, without the flat screen's backdrop pass and reading glass. */
+  drawVR() {
+    this.lighting.beforeRender(this.renderer);
+    this.lamps.update();
+    this.reader.beforeRender(this.renderer, this.renderer.xr.getCamera());
+    this.renderer.render(this.scene, this.camera);
+  }
+
   /** What there is to see, onto the canvas. */
   draw() {
     const cam = this.camera;
+    if (this.vr && this.vr.presenting) return this.drawVR();
+
     this.lighting.beforeRender(this.renderer);
     this.lamps.update();
     this.reader.beforeRender(this.renderer, cam);
