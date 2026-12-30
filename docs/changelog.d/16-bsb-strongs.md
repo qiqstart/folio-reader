@@ -1,0 +1,1 @@
+- Added BSB Strong's word tagging (Berean BSB Translation Tables, public domain, 99.04% coverage across all 66 books) as lazy-loaded per-book JSON sidecars plus a trimmed STEPBible brief lexicon (TBESG/TBESH, CC BY 4.0), shown on long-press word selection (#16).

@@ -81,3 +81,17 @@ library/pdfs/chinese-union-traditional.pdf
   License: Public Domain (https://ebible.org/Scriptures/details.php?id=cmn-cu89t).
   Source: eBible.org (cmn-cu89t) via Free Use Bible API (https://bible.helloao.org, translation cmn_cuv).
   Fonts: Noto Serif CJK TC (SIL Open Font License 1.1; see scripts/library/fonts/OFL-NotoSerifCJK.txt).
+
+Strong's Tagging for Berean Standard Bible (BSB)
+------------------------------------------------
+Source: Berean Standard Bible Translation Tables (bsb_tables.tsv)
+URL: https://bereanbible.com/bsb_tables.tsv
+License: Public Domain (CC0 1.0 / public-domain dedication by Berean Bible)
+
+STEPBible Brief Lexicons (TBESG Greek & TBESH Hebrew glosses)
+-------------------------------------------------------------
+Source: STEPBible-Data (https://github.com/STEPBible/STEPBible-Data)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Attribution: STEP Bible (stepbible.org), Tyndale House, Cambridge.
+Notes: Trimmed copy in library/strongs/lexicon.json; TBESH includes glosses
+only (Online Bible abridged-BDB meanings are not included).
