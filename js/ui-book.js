@@ -35,6 +35,21 @@ export class BookUI {
       }
       this.copyPicked();
     });
+    const xrefsEl = $('xrefs');
+    if (xrefsEl) {
+      xrefsEl.addEventListener('click', (e) => {
+        const closeBtn = e.target.closest('[data-xref-close]');
+        if (closeBtn) return this.hideXrefs();
+        const chip = e.target.closest('[data-xref-target]');
+        if (!chip) return;
+        const r = this.app.reader;
+        r.jumpToVerse(chip.dataset.xrefTarget, Number(chip.dataset.xrefFrom) || r.pageHere(), chip.dataset.xrefLabel || '');
+      });
+    }
+    const backBtn = $('link-back');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => this.app.reader.goBackLink && this.app.reader.goBackLink());
+    }
   }
 
   copyPicked() {
@@ -371,6 +386,49 @@ export class BookUI {
 
   hidePicked() {
     $('picked').hidden = true;
+    this.hideXrefs();
+  }
+
+  // ------------------------------------------------------------------ cross-references & internal links
+  showXrefs(info, x, y) {
+    const el = $('xrefs');
+    if (!el || !info || !info.items || !info.items.length) return;
+    this.closePopovers();
+    const chips = info.items
+      .map(
+        (it) =>
+          `<button type="button" class="xref-chip" data-xref-target="${esc(it.start)}" data-xref-from="${info.fromPage}" data-xref-label="${esc(info.label)}">${esc(it.label)}</button>`,
+      )
+      .join('');
+    el.innerHTML =
+      `<div class="xref-head"><span class="xref-title">${esc(info.label)}</span><button type="button" class="xref-close" data-xref-close aria-label="Close">×</button></div>` +
+      `<div class="xref-list">${chips}</div>` +
+      `<div class="xref-attr">Cross-references: OpenBible.info (CC BY)</div>`;
+    el.hidden = false;
+    const w = el.offsetWidth || 220;
+    const h = el.offsetHeight || 110;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const left = Math.round(clamp(x - w / 2, 10, W - w - 10));
+    const over = y - h - 14;
+    const under = y + 18;
+    const top = Math.round(over > 10 ? over : under + h < H - 10 ? under : clamp(over, 10, H - h - 10));
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+  }
+
+  hideXrefs() {
+    const el = $('xrefs');
+    if (el) el.hidden = true;
+  }
+
+  syncLinkBack() {
+    const btn = $('link-back');
+    if (!btn) return;
+    const r = this.app.reader;
+    const origin = r && r.active && r.lastLinkOrigin ? r.lastLinkOrigin() : null;
+    btn.hidden = !origin;
+    if (origin) btn.textContent = `← Back to ${origin.label}`;
   }
 
   /** Over the words, or under them where there is no room. */

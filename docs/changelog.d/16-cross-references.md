@@ -1,0 +1,1 @@
+- Added Bible cross-references (OpenBible.info, CC BY) for BSB and WEB with zero-reflow PDF GoTo link annotations, an uncluttered verse cross-reference popover, generic internal PDF link following, brief target-verse highlighting, a Back navigation pill, and an ink-safe in-place starter PDF upgrade (#16).
