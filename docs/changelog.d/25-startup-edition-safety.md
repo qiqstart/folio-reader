@@ -1,0 +1,1 @@
+- Fix a combined-release startup syntax error. Preserve used Bible PDFs on upgrade and enable cross-reference/Strong's sidecars only for matching PDF and sidecar editions (#25).

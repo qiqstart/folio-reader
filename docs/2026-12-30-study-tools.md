@@ -18,8 +18,8 @@ If rebuilding a Bible PDF reflowed lines or changed page breaks, existing reader
 
 **Safety design:**
 - **Zero reflow:** `scripts/library/xrefs.py` operates directly on the already-typeset BSB and WEB PDFs, adding borderless PDF `/Link` GoTo annotations onto the existing 8.5 pt verse numbers without altering a single glyph, line break, or page count. Every build asserts that page count and sampled word bounding boxes are identical before and after annotation injection.
-- **Safe in-place upgrade (`migrateStarterV4`):** for readers who already have BSB or WEB in IndexedDB, `js/starter.js` fetches the updated PDF, verifies `newDoc.numPages === existing.pages`, and calls `store.resetBook({ ...existing, size }, blob, {}, null)`. Passing `marks = null` replaces only the PDF blob while preserving all ink strokes, highlights, bookmarks, shelf/section placement, and reading position.
-- **Sidecar fallback:** verse coordinates also live in `library/xrefs/<book>-verses.json`, so tapping verse numbers works even before a PDF blob upgrade completes.
+- **Safe upgrade (`migrateStarterV4`, updated by #25):** replace only unused stored BSB/WEB copies after a transactional check of metadata and marks. Equal page counts are insufficient to establish equal layout. Used or annotated copies remain unchanged. See `docs/2026-12-31-edition-safety.md`.
+- **Sidecar lookup:** verse coordinates live in `library/xrefs/<book>-verses.json`; #25 requires the exact PDF and sidecar bytes to match the edition manifest before use.
 
 ## 1. Cross-References
 - **Data source & license:** OpenBible.info Cross References (`https://a.openbible.info/data/cross-references.zip`, ~344k verse pairs, licensed under **CC BY**; derived primarily from the public-domain Treasury of Scripture Knowledge). Attributed in the popover footer and `starter/ATTRIBUTION.txt`.
@@ -34,7 +34,7 @@ If rebuilding a Bible PDF reflowed lines or changed page breaks, existing reader
 - **Sidecar format (generic across translations):**
   - `library/strongs/<bookId>/index.json` maps page ranges to per-Bible-book chunks (`library/strongs/<bookId>/<book>.json`), loaded lazily on demand.
   - Each page entry maps ordered content words on that PDF page to Strong's numbers (e.g. `[[wordNorm, strongsCode], ...]`), matched robustly against pdf.js `getTextContent()` tokens by normalized word text and order so punctuation/ligature differences don't break alignment.
-  - Because the sidecar is keyed only by `(bookId, page, word sequence)`, **TAHOT, TAGNT, OSHB, and BYZ** can adopt the exact same loader in a follow-up without changing any reader UI.
+  - The sidecar is keyed by the exact PDF edition, page and word sequence after #25, so **TAHOT, TAGNT, OSHB, and BYZ** can adopt the exact same loader in a follow-up without changing any reader UI.
 - **UX:** Long-pressing a word in BSB (Folio's existing 420 ms hold gesture) keeps the existing Copy / Highlight / Search bar and adds a **Study** action (and/or inline Strong's chip) that opens a compact lexicon card showing the Strong's number, original Hebrew/Greek lemma, transliteration, short gloss, and brief definition with STEPBible CC BY 4.0 attribution.
 
 ## Decisions

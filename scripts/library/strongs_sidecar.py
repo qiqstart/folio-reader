@@ -17,6 +17,7 @@ Output (generic sidecar format reusable by TAHOT/TAGNT/OSHB/BYZ in future follow
 from __future__ import annotations
 
 import argparse
+import hashlib
 import csv
 import json
 import re
@@ -344,11 +345,13 @@ def build_bsb_sidecars(pdf_path: Path, tsv_path: Path, out_dir: Path) -> dict:
             "firstPage": book_min_page[b],
             "lastPage": book_max_page.get(b, book_min_page[b]),
             "file": chunk_file,
+            "sha256": hashlib.sha256(chunk_path.read_bytes()).hexdigest(),
         })
 
     index_payload = {
         "version": 1,
         "book": "BSB",
+        "pdfSha256": hashlib.sha256(pdf_path.read_bytes()).hexdigest(),
         "source": "Berean Standard Bible Translation Tables (https://bereanbible.com/bsb_tables.tsv)",
         "license": "CC0-1.0",
         "attribution": "Strong's tagging from Berean Standard Bible Translation Tables (Public Domain).",

@@ -399,7 +399,7 @@ export class BookUI {
 
     const picked = !lit && this.app.reader.picked;
     if (picked && studyBtn) {
-      lookupPickedWord(this.app.reader.meta, picked).then((info) => {
+      lookupPickedWord(this.app.reader.meta, picked, this.app.reader.studyPdfSha).then((info) => {
         if (!info || this.app.reader.picked !== picked || el.hidden) return;
         this._studyInfo = info;
         studyBtn.textContent = info.gloss ? `${info.code} · ${info.gloss}` : info.code;

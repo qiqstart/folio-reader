@@ -23,6 +23,7 @@ Approach (zero-reflow, ink-safe):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import urllib.request
@@ -403,6 +404,12 @@ def process_bible(book_id: str, pdf_path: Path, max_per_verse: int = 5, cache_di
     before_size = pdf_path.stat().st_size
     links_added = inject_goto_links(pdf_path, verses, refs)
     after_size = pdf_path.stat().st_size
+    # Bind the map to the final, linked PDF and the precise map bytes.
+    edition = {
+        "pdfSha256": hashlib.sha256(pdf_path.read_bytes()).hexdigest(),
+        "versesSha256": hashlib.sha256(verses_path.read_bytes()).hexdigest(),
+    }
+    (verses_path.parent / f"{book_id.lower()}-edition.json").write_text(json.dumps(edition, separators=(",", ":")), encoding="utf-8")
     return {
         "book": book_id,
         "pdf": str(pdf_path.relative_to(REPO_ROOT)),

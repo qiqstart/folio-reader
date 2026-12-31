@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -41,6 +42,10 @@ class XrefsPipelineTest(unittest.TestCase):
             vpath = xrefs.XREFS_DIR / f"{bid}-verses.json"
             self.assertTrue(vpath.exists(), f"{vpath.name} missing")
             vdata = json.loads(vpath.read_text(encoding="utf-8"))
+            edition = json.loads((xrefs.XREFS_DIR / f"{bid}-edition.json").read_text(encoding="utf-8"))
+            pdf_path = xrefs.REPO_ROOT / "starter" / pdf_name
+            self.assertEqual(edition["pdfSha256"], hashlib.sha256(pdf_path.read_bytes()).hexdigest())
+            self.assertEqual(edition["versesSha256"], hashlib.sha256(vpath.read_bytes()).hexdigest())
             verses = vdata["verses"]
             self.assertGreater(len(verses), 30500)
             for key in ("Gen.1.1", "Ps.23.1", "Obad.1.1", "John.3.16", "Jude.1.1", "Rev.22.21"):
