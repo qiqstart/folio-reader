@@ -23,7 +23,7 @@ function normTitle(t) {
 }
 
 export function xrefBookId(meta) {
-  if (!meta) return null;
+  if (!meta || meta.turned) return null;
   const byTitle = XREF_BOOK_BY_TITLE.get(normTitle(meta.title));
   if (byTitle) return byTitle;
   const fn = (meta.fileName || '').toLowerCase();
@@ -41,10 +41,31 @@ function loadSharedRefs() {
   return sharedRefsPromise;
 }
 
-function loadBookVerses(bookId) {
-  if (!versesCache.has(bookId)) {
-    const p = fetch(`./library/xrefs/${bookId}-verses.json`)
+/** Exact bytes, not a document title, page count or PDF trailer ID, bind layout sidecars. */
+export async function sha256(bytes) {
+  try {
+    const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch { return null; }
+}
+
+export async function readVerifiedJSON(url, expectedSha) {
+  if (!expectedSha) return null;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const bytes = await res.arrayBuffer();
+  if (await sha256(bytes) !== expectedSha) return null;
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function loadBookVerses(bookId, pdfSha) {
+  if (!pdfSha) return Promise.resolve(null);
+  const key = `${bookId}/${pdfSha}`;
+  if (!versesCache.has(key)) {
+    const p = fetch(`./library/xrefs/${bookId}-edition.json`)
       .then((r) => (r.ok ? r.json() : null))
+      .then((edition) => edition && edition.pdfSha256 === pdfSha
+        ? readVerifiedJSON(`./library/xrefs/${bookId}-verses.json`, edition.versesSha256) : null)
       .then((data) => {
         if (!data || !data.verses) return null;
         const byPage = new Map();
@@ -60,9 +81,9 @@ function loadBookVerses(bookId) {
         return { verses: data.verses, byPage };
       })
       .catch(() => null);
-    versesCache.set(bookId, p);
+    versesCache.set(key, p);
   }
-  return versesCache.get(bookId);
+  return versesCache.get(key);
 }
 
 /** Format an OSIS verse or range id for display (e.g. "1John.4.9" -> "1 John 4:9", "Rom.1.19-20" -> "Rom 1:19–20"). */
@@ -174,7 +195,7 @@ async function resolveDest(doc, dest) {
 }
 
 export class Links {
-  openLinks(doc) {
+  openLinks(doc, blob) {
     this._pageLinks = new PageLinks(doc);
     this._xrefData = null; // { refs, display, attribution, verses, byPage }
     this._linkHistory = [];
@@ -183,9 +204,10 @@ export class Links {
     this.warmVisibleLinks();
 
     const bid = xrefBookId(this.meta);
+    this.studyPdfSha = bid && blob ? blob.arrayBuffer().then(sha256).catch(() => null) : Promise.resolve(null);
     if (bid) {
       const visit = this.visit;
-      Promise.all([loadSharedRefs(), loadBookVerses(bid)]).then(([refsData, verseData]) => {
+      Promise.all([loadSharedRefs(), this.studyPdfSha.then((sha) => loadBookVerses(bid, sha))]).then(([refsData, verseData]) => {
         if (!this.active || this.visit !== visit || !refsData || !verseData) return;
         this._xrefData = {
           refs: refsData.refs || {},
@@ -200,6 +222,7 @@ export class Links {
   }
 
   closeLinks() {
+    this.studyPdfSha = null;
     this._pageLinks = null;
     this._xrefData = null;
     this._linkHistory = [];

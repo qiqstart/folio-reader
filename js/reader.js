@@ -234,9 +234,9 @@ export class Reader {
     Promise.all([store.getFile(this.meta.id), known])
       .then(([blob]) => {
         if (!blob) throw new Error('The PDF file for this book is missing.');
-        return Promise.all([blob.arrayBuffer().then((buf) => openBookPdf(buf, this.meta)), Painter.hire(blob, this.meta)]);
+        return Promise.all([blob.arrayBuffer().then((buf) => openBookPdf(buf, this.meta)), Painter.hire(blob, this.meta), blob]);
       })
-      .then(([doc, painter]) => {
+      .then(([doc, painter, blob]) => {
         if (!this.active || this.visit !== visit) {
           doc.destroy();
           if (painter) painter.leave();
@@ -246,7 +246,7 @@ export class Reader {
         this.doc = doc;
         this.docs = [doc];
         this.readText(doc);
-        this.openLinks(doc);
+        this.openLinks(doc, blob);
         if (this.meta.size / d.pages > 24e3) this.moreHands(); // (pictures of pages, then)
         // your place first, then the pages seen while opening
         this.prefetchSpread(this.sTarget, 0);

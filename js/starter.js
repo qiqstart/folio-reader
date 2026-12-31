@@ -258,42 +258,34 @@ export async function migrateStarterV3(app) {
   return addedTitles;
 }
 
-/**
- * v4 migration: upgrade existing readers' stored BSB and WEB PDFs in-place to the
- * zero-reflow cross-referenced editions. Only upgrades when the new PDF has the exact
- * same page count as the stored copy, and passes marks = null to store.resetBook so
- * all existing pen strokes, highlights, bookmarks, and reading positions stay intact.
- */
+/** Upgrade only unused copies; equal page counts do not establish equal page layouts. */
 export async function migrateStarterV4(app) {
   if (isV4Seeded()) return [];
   const targets = STARTERS.filter((s) => V3_ENGLISH_TITLES.has(normTitle(s.title)));
   const live = await store.listBooks();
   const upgraded = [];
+  let failed = false;
   for (const s of targets) {
-    const existing = live.find((m) => normTitle(m.title) === normTitle(s.title));
-    if (!existing) continue;
-    try {
-      const res = await fetch(s.url);
-      if (!res.ok) continue;
-      const blob = await res.blob();
-      if (blob.size === existing.size) continue;
-      const doc = await openPdf(await blob.arrayBuffer());
-      const pages = doc.numPages;
-      await doc.destroy();
-      if (existing.pages && pages !== existing.pages) {
-        console.warn('starter v4: skipping upgrade because page count changed', s.title, existing.pages, pages);
-        continue;
+    for (const existing of live.filter((m) => normTitle(m.title) === normTitle(s.title))) {
+      try {
+        if (!(await unusedForLayout(existing))) continue;
+        const res = await fetch(s.url);
+        if (!res.ok) { failed = true; continue; }
+        const blob = await res.blob();
+        if (blob.size === existing.size) continue;
+        const changed = await replaceUnusedEdition(existing, blob);
+        if (changed) upgraded.push(changed.title);
+      } catch (err) {
+        failed = true;
+        console.warn('starter v4 upgrade skipped for', s.title, err);
       }
-      await store.resetBook({ ...existing, size: blob.size }, blob, {}, null);
-      upgraded.push(s.title);
-    } catch (err) {
-      console.warn('starter v4 upgrade skipped for', s.title, err);
     }
   }
   if (upgraded.length) {
     app.metas = await store.listBooks();
+    app.relayout();
   }
-  markV4Seeded();
+  if (!failed) markV4Seeded();
   return upgraded;
 }
 
@@ -332,7 +324,8 @@ function markLayoutSeeded() {
 
 /** Does this book's metadata contain anything tied to a page number? RTL books start at the other end. */
 function hasLayoutPlaces(meta) {
-  if ((meta.bookmarks || []).length) return true;
+  // Even an opened copy at its first page may be in use in another tab.
+  if (meta.openedAt || (meta.bookmarks || []).length) return true;
   if (Object.keys(meta.flagNames || {}).length || meta.own) return true;
   const start = startOf(meta);
   if ((meta.spread || 0) !== start) return true;
@@ -373,6 +366,24 @@ export function layoutBookMeta(existing, { size, pages, fingerprint, outline, la
   return next;
 }
 
+/** Read the new edition before the store's atomic recheck of marks and metadata. */
+async function replaceUnusedEdition(existing, blob) {
+  const doc = await openPdf(await blob.arrayBuffer());
+  let data;
+  try {
+    data = {
+      size: blob.size,
+      pages: doc.numPages,
+      fingerprint: `${(doc.fingerprints && doc.fingerprints[0]) || ''}:${blob.size}`,
+      outline: await readOutline(doc),
+      labels: await pdfNames(doc),
+    };
+  } finally {
+    await doc.destroy();
+  }
+  return store.replaceUnusedBook(existing, blob, (latest) => layoutBookMeta(latest, data), hasLayoutPlaces);
+}
+
 /**
  * Layout migration (#18): give readers the rebuilt edition when their stored copy has no
  * marks, bookmarks or reading position. Copies that do are left exactly as they are.
@@ -395,22 +406,7 @@ export async function migrateLayoutEdition(app) {
         }
         const blob = await res.blob();
         if (blob.size === existing.size) continue;
-        const buf = await blob.arrayBuffer();
-        const doc = await openPdf(buf);
-        let data;
-        try {
-          data = {
-            size: blob.size,
-            pages: doc.numPages,
-            fingerprint: `${(doc.fingerprints && doc.fingerprints[0]) || ''}:${blob.size}`,
-            outline: await readOutline(doc),
-            labels: await pdfNames(doc),
-          };
-        } finally {
-          await doc.destroy();
-        }
-        // Check and write in one transaction using the latest metadata, in case another tab changed the book.
-        const changed = await store.replaceUnusedBook(existing, blob, (latest) => layoutBookMeta(latest, data), hasLayoutPlaces);
+        const changed = await replaceUnusedEdition(existing, blob);
         if (changed) upgraded.push(changed.title);
       } catch (err) {
         failed = true;
@@ -423,8 +419,6 @@ export async function migrateLayoutEdition(app) {
     app.relayout();
   }
   if (!failed) markLayoutSeeded();
-  return upgraded;
-}
   return upgraded;
 }
 

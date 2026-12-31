@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -31,6 +32,10 @@ class StrongsSidecarTest(unittest.TestCase):
         self.assertTrue(idx_path.exists())
         idx = json.loads(idx_path.read_text(encoding="utf-8"))
         self.assertEqual(len(idx["chunks"]), 66)
+        pdf_path = ss.REPO_ROOT / "starter" / "holy-bible-bsb.pdf"
+        self.assertEqual(idx["pdfSha256"], hashlib.sha256(pdf_path.read_bytes()).hexdigest())
+        for chunk in idx["chunks"]:
+            self.assertEqual(chunk["sha256"], hashlib.sha256((idx_path.parent / chunk["file"]).read_bytes()).hexdigest())
 
         gen = json.loads((ss.STRONGS_DIR / "bsb" / "Gen.json").read_text(encoding="utf-8"))
         p3 = gen["pages"]["3"]

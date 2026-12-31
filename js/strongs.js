@@ -4,6 +4,7 @@
 // by adding their book id to STRONGS_BOOK_BY_TITLE and emitting library/strongs/<id>/.
 
 import { plain } from './text.js';
+import { readVerifiedJSON } from './links.js';
 
 const STRONGS_BOOK_BY_TITLE = new Map([
   ['the holy bible (bsb)', 'bsb'],
@@ -20,7 +21,7 @@ function normTitle(t) {
 }
 
 export function strongsBookId(meta) {
-  if (!meta) return null;
+  if (!meta || meta.turned) return null;
   const byTitle = STRONGS_BOOK_BY_TITLE.get(normTitle(meta.title));
   if (byTitle) return byTitle;
   const fn = (meta.fileName || '').toLowerCase();
@@ -69,13 +70,13 @@ function loadIndex(bookId) {
   return indexCache.get(bookId);
 }
 
-function loadChunk(bookId, file) {
-  const key = `${bookId}/${file}`;
+function loadChunk(bookId, file, expectedSha) {
+  if (!expectedSha) return Promise.resolve(null);
+  const key = `${bookId}/${file}/${expectedSha}`;
   if (!chunkCache.has(key)) {
     chunkCache.set(
       key,
-      fetch(`./library/strongs/${bookId}/${file}`)
-        .then((r) => (r.ok ? r.json() : null))
+      readVerifiedJSON(`./library/strongs/${bookId}/${file}`, expectedSha)
         .catch(() => null),
     );
   }
@@ -140,7 +141,7 @@ function matchSidecarToken(pageTokens, pickedWord, beforeText, fullText) {
  * Look up Strong's + STEPBible lexicon info for the currently picked word in Reader.
  * Returns { word, code, lemma, translit, gloss, def, attribution } or null.
  */
-export async function lookupPickedWord(meta, picked) {
+export async function lookupPickedWord(meta, picked, pdfShaPromise) {
   const bookId = strongsBookId(meta);
   if (!bookId || !picked || !picked.t) return null;
 
@@ -150,13 +151,15 @@ export async function lookupPickedWord(meta, picked) {
   if (!words.length || words.length > 2) return null;
   const word = words[0];
 
-  const [indexData, lexData] = await Promise.all([loadIndex(bookId), loadLexicon()]);
-  if (!indexData || !lexData || !lexData.entries) return null;
+  const [indexData, pdfSha] = await Promise.all([loadIndex(bookId), pdfShaPromise]);
+  if (!pdfSha || !indexData || indexData.pdfSha256 !== pdfSha) return null;
+  const lexData = await loadLexicon();
+  if (!lexData || !lexData.entries) return null;
 
   const chunkMeta = findChunkForPage(indexData, picked.page);
   if (!chunkMeta) return null;
 
-  const chunk = await loadChunk(bookId, chunkMeta.file);
+  const chunk = await loadChunk(bookId, chunkMeta.file, chunkMeta.sha256);
   if (!chunk || !chunk.pages) return null;
 
   const pageTokens = chunk.pages[String(picked.page)];
