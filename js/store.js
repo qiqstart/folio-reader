@@ -42,7 +42,22 @@ function open() {
   return dbp;
 }
 
+const transactions = new Set();
+
 function tx(storeNames, mode, fn) {
+  const p = transaction(storeNames, mode, fn);
+  transactions.add(p);
+  const done = () => transactions.delete(p);
+  p.then(done, done);
+  return p;
+}
+
+/** Wait until everything already sent to the library's database is stored. */
+export async function flushWrites() {
+  while (transactions.size) await Promise.allSettled([...transactions]);
+}
+
+function transaction(storeNames, mode, fn) {
   return open().then(
     (db) =>
       new Promise((resolve, reject) => {

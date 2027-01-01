@@ -1058,6 +1058,19 @@ input[type='range']::-moz-range-thumb {
   font-size: 15px;
   font-weight: 600;
 }
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.update-actions .btn:disabled {
+  opacity: 0.5;
+}
+.panel-body .update-status {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
 .quiet {
   color: var(--text2);
   font-size: 14px;
