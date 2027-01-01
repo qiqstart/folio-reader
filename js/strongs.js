@@ -3,6 +3,7 @@
 // Supports English (BSB), Hebrew RTL (OSHB, TAHOT), and Greek LTR (BYZ, TAGNT).
 
 import { fold, plain } from './text.js';
+import { realPage } from './leaves.js';
 import { readVerifiedJSON } from './links.js';
 
 const STRONGS_BOOK_BY_TITLE = new Map([
@@ -45,7 +46,7 @@ function normTitle(t) {
 }
 
 export function strongsBookId(meta) {
-  if (!meta || meta.turned) return null;
+  if (!meta) return null;
   const byTitle = STRONGS_BOOK_BY_TITLE.get(normTitle(meta.title));
   if (byTitle) return byTitle;
   const fn = (meta.fileName || '').toLowerCase();
@@ -316,13 +317,14 @@ export async function lookupPickedWord(meta, picked, pdfShaPromise) {
   const lexData = await loadLexicon();
   if (!lexData || !lexData.entries) return null;
 
-  const chunkMeta = findChunkForPage(indexData, picked.page);
+  const pdfPage = realPage(meta, picked.page);
+  const chunkMeta = findChunkForPage(indexData, pdfPage);
   if (!chunkMeta) return null;
 
   const chunk = await loadChunk(bookId, chunkMeta.file, chunkMeta.sha256);
   if (!chunk || !chunk.pages) return null;
 
-  const pageTokens = chunk.pages[String(picked.page)];
+  const pageTokens = chunk.pages[String(pdfPage)];
   if (!pageTokens) return null;
 
   const code = matchSidecarToken(pageTokens, word, script, picked);
