@@ -7,6 +7,7 @@ import { BINDINGS, bindingKind, defaultBinding, setDefaultBinding } from './bind
 import { GSM_RANGE, PAPER_ORDER, PAPER_TYPES, fullSettings } from './paper.js';
 import { SPINES } from './stamping.js';
 import * as store from './store.js';
+import { mountUpdates } from './updates.js';
 import { CLOTHS, CLOTH_NAMES } from './textures.js';
 import { flagsOf } from './markers.js';
 import { Numbers, fold } from './text.js';
@@ -296,6 +297,7 @@ export class PanelUI {
       'Settings',
       `<div class="seg" role="tablist"><button type="button" role="tab" data-tab="app" aria-label="Settings">${ICON.settings}</button><button type="button" role="tab" data-tab="help" aria-label="How to">${ICON.help}</button></div>
        <div data-pane="app">
+         <section id="st-updates"><h3>Folio</h3><div class="line"><span>Version</span><span class="quiet" id="st-version"></span></div><div class="update-actions"><button type="button" class="btn" id="st-check">Check for updates</button><button type="button" class="btn main" id="st-reload" hidden>Reload</button></div><p class="quiet update-status" id="st-update-status" role="status" aria-live="polite" hidden></p></section>
          <section><h3>Paper</h3><div id="pe-lib"></div></section>
          <section><div class="line"><span>Wears as you read</span><button type="button" class="switch" id="st-wear" role="switch" aria-checked="${app.livingWear}" aria-label="Books wear as you read them"></button></div>
          <div class="line"><span>Strong shine-through</span><button type="button" class="switch" id="st-through" role="switch" aria-checked="${app.strongThrough}" aria-label="The other side’s print shows through more strongly"></button></div></section>
@@ -305,6 +307,7 @@ export class PanelUI {
        <div data-pane="help">${HOW}</div>`,
     );
     this.tabs(body, tab);
+    mountUpdates(body, app);
     this.mountPaperEditor(body.querySelector('#pe-lib'), app.libraryPaper, (st, final) => app.setLibraryPaper(st, { final }));
     const wear = body.querySelector('#st-wear');
     wear.addEventListener('click', () => {

@@ -1,0 +1,1 @@
+- Settings now shows the current version of Folio and has a **Check for updates** button, with **Reload** when a new version is ready (#31).

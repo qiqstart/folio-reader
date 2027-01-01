@@ -14,6 +14,7 @@ import { defaultBinding, loadBindings, setDefaultBinding } from './binding.js';
 import { ICON } from './icons.js';
 import { restyleBookMaterials } from './book3d.js';
 import { UI } from './ui.js';
+import { startUpdates } from './updates.js';
 import { Loupe } from './loupe.js';
 import * as store from './store.js';
 import { makeBackup, openBackup, restoreBackup } from './backup.js';
@@ -1905,7 +1906,7 @@ app.init().catch((err) => {
 // Offline support. Service workers need a secure context (https:// or localhost); add ?dev to the URL
 // while editing the app so a cached copy never shadows your changes.
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  if (!new URLSearchParams(location.search).has('dev')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!new URLSearchParams(location.search).has('dev')) startUpdates(navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }));
   else
     // ?dev: let go of a worker registered on an earlier visit, so its cache can't serve old files
     navigator.serviceWorker
