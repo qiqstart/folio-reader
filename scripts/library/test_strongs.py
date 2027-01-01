@@ -49,5 +49,77 @@ class StrongsSidecarTest(unittest.TestCase):
         self.assertIn("world:G2889", p3223)
 
 
+
+
+class HebrewGreekStrongsTest(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[2]
+    STRONGS = ROOT / "library" / "strongs"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lex = json.loads((cls.STRONGS / "lexicon.json").read_text(encoding="utf-8"))["entries"]
+
+    def _check_bundle(self, bid: str, pdf_rel: str, expected_books: int, min_cov: float = 95.0):
+        idx_path = self.STRONGS / bid / "index.json"
+        self.assertTrue(idx_path.exists(), f"{bid}/index.json missing")
+        idx = json.loads(idx_path.read_text(encoding="utf-8"))
+        pdf_path = self.ROOT / pdf_rel
+        self.assertEqual(idx["pdfSha256"], hashlib.sha256(pdf_path.read_bytes()).hexdigest())
+        self.assertEqual(len(idx["chunks"]), expected_books)
+
+        total = tagged = 0
+        for ch in idx["chunks"]:
+            cp = self.STRONGS / bid / ch["file"]
+            self.assertTrue(cp.exists(), f"{cp} missing")
+            self.assertEqual(ch["sha256"], hashlib.sha256(cp.read_bytes()).hexdigest())
+            data = json.loads(cp.read_text(encoding="utf-8"))
+            for toks in data["pages"].values():
+                for t in toks:
+                    total += 1
+                    if ":" in t:
+                        _w, c = t.split(":", 1)
+                        if c:
+                            tagged += 1
+                            self.assertIn(c, self.lex, f"{bid} code {c} missing from lexicon")
+        cov = 100.0 * tagged / max(1, total)
+        self.assertGreaterEqual(cov, min_cov, f"{bid} coverage {cov:.2f}% < {min_cov}%")
+
+    def test_oshb_coverage_and_gen_1_1(self):
+        self._check_bundle("oshb", "library/pdfs/hebrew-ot-wlc.pdf", 39)
+        gen = json.loads((self.STRONGS / "oshb" / "Gen.json").read_text(encoding="utf-8"))
+        p2 = gen["pages"]["2"]
+        self.assertIn("בראשית:H7225", p2)
+        self.assertIn("אלהים:H430", p2)
+
+    def test_tahot_coverage_and_gen_1_1(self):
+        self._check_bundle("tahot", "library/pdfs/hebrew-ot-tahot.pdf", 39)
+        gen = json.loads((self.STRONGS / "tahot" / "Gen.json").read_text(encoding="utf-8"))
+        p2 = gen["pages"]["2"]
+        self.assertIn("ראשית:H7225", p2)
+        self.assertIn("אלהים:H430", p2)
+
+    def test_byz_coverage_and_john_3_16(self):
+        self._check_bundle("byz", "library/pdfs/greek-nt-byz.pdf", 27)
+        john = json.loads((self.STRONGS / "byz" / "John.json").read_text(encoding="utf-8"))
+        found = any(
+            "ηγαπησεν:G25" in toks and "κοσμον:G2889" in toks and "εδωκεν:G1325" in toks
+            for toks in john["pages"].values()
+        )
+        self.assertTrue(found, "BYZ John 3:16 tokens not found")
+
+    def test_tagnt_coverage_and_john_3_16(self):
+        self._check_bundle("tagnt", "library/pdfs/greek-nt-tagnt.pdf", 27)
+        john = json.loads((self.STRONGS / "tagnt" / "John.json").read_text(encoding="utf-8"))
+        found = any(
+            "ηγαπησεν:G25" in toks and "κοσμον:G2889" in toks and "εδωκεν:G1325" in toks
+            for toks in john["pages"].values()
+        )
+        self.assertTrue(found, "TAGNT John 3:16 tokens not found")
+
+    def test_sw_does_not_precache_strongs(self):
+        sw = (self.ROOT / "sw.js").read_text(encoding="utf-8")
+        self.assertNotIn("library/strongs/", sw)
+
+
 if __name__ == "__main__":
     unittest.main()
