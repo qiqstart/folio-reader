@@ -163,16 +163,36 @@ function loadLexicon() {
   return lexiconPromise;
 }
 
-function loadIndex(bookId) {
-  if (!indexCache.has(bookId)) {
+function loadIndex(bookId, expectedSha = null) {
+  const key = expectedSha ? `${bookId}/${expectedSha}` : bookId;
+  if (!indexCache.has(key)) {
     indexCache.set(
-      bookId,
-      fetch(`./library/strongs/${bookId}/index.json`)
-        .then((r) => (r.ok ? r.json() : null))
+      key,
+      (expectedSha
+        ? readVerifiedJSON(`./library/strongs/${bookId}/index.json`, expectedSha)
+        : fetch(`./library/strongs/${bookId}/index.json`).then((r) => (r.ok ? r.json() : null)))
         .catch(() => null),
     );
   }
-  return indexCache.get(bookId);
+  return indexCache.get(key);
+}
+
+/**
+ * Pick the sidecar directory built for the exact stored PDF (#27).
+ * The index names the current edition by pdfSha256. Earlier published editions that readers
+ * kept (copies with marks, bookmarks or reading progress were never replaced) are listed in
+ * `editions`: either the same layout under another hash (links added later), or an older
+ * layout with its own sidecar directory. Any other PDF gets no Strong's data.
+ */
+async function loadEditionIndex(bookId, pdfSha) {
+  const indexData = await loadIndex(bookId);
+  if (!indexData || !pdfSha) return null;
+  if (indexData.pdfSha256 === pdfSha) return { dir: bookId, indexData };
+  const edition = Array.isArray(indexData.editions) ? indexData.editions.find((e) => e && e.pdfSha256 === pdfSha) : null;
+  if (!edition || typeof edition.dir !== 'string' || !/^[a-z0-9-]+$/.test(edition.dir)) return null;
+  if (edition.dir === bookId) return { dir: bookId, indexData };
+  const alt = await loadIndex(edition.dir, edition.indexSha256);
+  return alt && Array.isArray(alt.chunks) ? { dir: edition.dir, indexData: alt } : null;
 }
 
 function loadChunk(bookId, file, expectedSha) {
@@ -292,8 +312,10 @@ export async function lookupPickedWord(meta, picked, pdfShaPromise) {
   const bookId = strongsBookId(meta);
   if (!bookId || !picked || !picked.t) return null;
 
-  const [indexData, pdfSha] = await Promise.all([loadIndex(bookId), pdfShaPromise]);
-  if (!pdfSha || !indexData || indexData.pdfSha256 !== pdfSha) return null;
+  const pdfSha = await pdfShaPromise;
+  const edition = pdfSha ? await loadEditionIndex(bookId, pdfSha) : null;
+  if (!edition) return null;
+  const { dir, indexData } = edition;
 
   const script = indexData.script || SCRIPT_BY_BOOK[bookId] || 'Latn';
   const rawSelected = plain(picked.t.str.slice(picked.a, picked.b)).trim();
@@ -321,7 +343,7 @@ export async function lookupPickedWord(meta, picked, pdfShaPromise) {
   const chunkMeta = findChunkForPage(indexData, pdfPage);
   if (!chunkMeta) return null;
 
-  const chunk = await loadChunk(bookId, chunkMeta.file, chunkMeta.sha256);
+  const chunk = await loadChunk(dir, chunkMeta.file, chunkMeta.sha256);
   if (!chunk || !chunk.pages) return null;
 
   const pageTokens = chunk.pages[String(pdfPage)];

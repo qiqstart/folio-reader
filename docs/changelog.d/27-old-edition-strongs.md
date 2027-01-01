@@ -1,0 +1,1 @@
+- BSB Strong's and Bible cross-references now also work on the earlier BSB and WEB editions that readers with marks, bookmarks or reading progress kept, without replacing their PDF (#27).
