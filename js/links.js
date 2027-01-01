@@ -65,8 +65,14 @@ function loadBookVerses(bookId, pdfSha) {
   if (!versesCache.has(key)) {
     const p = fetch(`./library/xrefs/${bookId}-edition.json`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((edition) => edition && edition.pdfSha256 === pdfSha
-        ? readVerifiedJSON(`./library/xrefs/${bookId}-verses.json`, edition.versesSha256) : null)
+      .then((edition) => {
+        if (!edition) return null;
+        if (edition.pdfSha256 === pdfSha) return readVerifiedJSON(`./library/xrefs/${bookId}-verses.json`, edition.versesSha256);
+        // Earlier published editions kept by readers (#27): use the verse map built for that exact PDF.
+        const alt = Array.isArray(edition.editions) ? edition.editions.find((e) => e && e.pdfSha256 === pdfSha) : null;
+        if (!alt || typeof alt.verses !== 'string' || !/^[a-z0-9-]+\.json$/.test(alt.verses)) return null;
+        return readVerifiedJSON(`./library/xrefs/${alt.verses}`, alt.versesSha256);
+      })
       .then((data) => {
         if (!data || !data.verses) return null;
         const byPage = new Map();
