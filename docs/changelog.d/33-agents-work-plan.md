@@ -1,0 +1,1 @@
+- Added AGENTS.md with the contribution philosophy, collaboration rules, repo layout and test commands, and a dated work plan of claimable issues (#33).
