@@ -35,3 +35,18 @@ When the starter BSB or WEB is rebuilt again, add the outgoing PDF hash to these
 ## Decisions
 
 - 2027-01-01: JTS reported BSB Strong's not working and said "Yes go ahead" to adding Strong's for Hebrew and Greek. This change covers the BSB edition problem only.
+
+## Hebrew and Greek earlier editions (after #29)
+
+PR #29 added Strong's for OSHB, TAHOT, BYZ and TAGNT, bound to the current PDFs. Earlier PDFs published on main:
+
+| Bible | commit | pages | SHA-256 | vs current word boxes |
+|---|---|---|---|---|
+| OSHB (hebrew-ot-wlc.pdf) | 979fe14 | 1,945 | f1301d4f…447a | different layout (current 1,976 pages) |
+| TAHOT (hebrew-ot-tahot.pdf) | 979fe14 | 2,047 | f721c75a…af61 | different layout (current 2,062 pages) |
+| BYZ (greek-nt-byz.pdf) | 7a6c5dc | 934 | 6fefa2a5…5416 | different layout (current 893 pages) |
+| BYZ (greek-nt-byz.pdf) | 536064b | 893 | 123ee41b…c132 | same page count, words moved on 892 pages |
+| TAGNT (greek-nt-tagnt.pdf) | 7a6c5dc | 917 | 734d7562…b904 | different layout (current 871 pages) |
+| TAGNT (greek-nt-tagnt.pdf) | 536064b | 871 | cec98422…c3cad | same page count, words moved on 866 pages |
+
+None of them matches the current layout, so each would need its own sidecar set. Generated sizes: BYZ about 2.6 MB per earlier layout, TAGNT about 2.6 MB per earlier layout, OSHB about 5.1 MB and TAHOT about 6.4 MB for the current layout. With the BSB/WEB data already added here (about 11.6 MB), adding them would exceed the 15 MB budget for this change. Also, the generalized `strongs_sidecar.py` produced empty sidecars for the pre-layout Hebrew PDFs (0 books), so those need builder work first. This change therefore covers BSB and WEB only; the Hebrew and Greek earlier editions stay without Strong's, as on current main.
