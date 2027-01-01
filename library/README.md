@@ -25,3 +25,14 @@ recompress streams and generate object streams, preserving searchable text and b
 License gate: public output only for public-domain, CC0 or CC BY texts. CC BY-SA and unverified texts are private only and are built only with `--private DIR`, where DIR is outside this repository. Copyrighted, NC and ND texts are never built.
 
 `scripts/library/rtl_spike.py` builds the Arabic and Hebrew samples in `samples/font-rtl-spike/` (see `docs/2026-12-29-font-rtl-spike.md`).
+
+## Strong's word-study sidecars (`library/strongs/`)
+
+Per-book Strong's sidecars are lazy-loaded on demand (not precached by `sw.js`) and share the trimmed STEPBible lexicon (`library/strongs/lexicon.json`):
+
+- **Lexicon (`lexicon.json`):** STEPBible Brief Lexicons (TBESG & TBESH glosses), stepbible.org, Tyndale House, Cambridge (CC BY 4.0). Source: https://github.com/STEPBible/STEPBible-Data
+- **BSB (`bsb/`):** Berean Standard Bible Translation Tables (Public Domain, CC0 1.0). Source: https://bereanbible.com/bsb_tables.tsv
+- **OSHB (`oshb/`):** Open Scriptures Hebrew Bible (morphhb, CC BY 4.0). Source: https://github.com/openscriptures/morphhb
+- **TAHOT (`tahot/`):** STEPBible Translators Amalgamated Hebrew OT (CC BY 4.0). Source: https://github.com/STEPBible/STEPBible-Data
+- **BYZ (`byz/`):** Robinson–Pierpont Byzantine Majority Text (Public Domain). Source: https://github.com/byztxt/byzantine-majority-text
+- **TAGNT (`tagnt/`):** STEPBible Translators Amalgamated Greek NT (CC BY 4.0). Source: https://github.com/STEPBible/STEPBible-Data

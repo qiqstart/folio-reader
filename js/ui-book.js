@@ -426,7 +426,7 @@ export class BookUI {
       `<div class="study-orig"><span class="study-lemma" dir="auto">${esc(info.lemma)}</span>${info.translit ? `<span class="study-translit">${esc(info.translit)}</span>` : ''}</div>` +
       `<div class="study-gloss">${esc(info.gloss)}</div>` +
       defHtml +
-      `<div class="study-attr">BSB Tables (PD) · STEPBible Lexicon (CC BY 4.0)</div>`;
+      `<div class="study-attr">${esc(info.attribution || 'STEPBible Lexicon (CC BY 4.0)')}</div>`;
     el.hidden = false;
     const box = this.app.reader.pickedBox();
     const w = el.offsetWidth || 280;

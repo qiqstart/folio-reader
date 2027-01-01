@@ -1,3 +1,4 @@
+import { strongsBookId } from './strongs.js';
 // Internal PDF GoTo link following and Bible cross-references (qiqstart/folio-reader#16).
 // Mixed into Reader (reader.js). Works on any PDF with internal GoTo links, and adds a
 // clean cross-reference popover when tapping verse numbers in supported Bibles (BSB, WEB).
@@ -204,7 +205,8 @@ export class Links {
     this.warmVisibleLinks();
 
     const bid = xrefBookId(this.meta);
-    this.studyPdfSha = bid && blob ? blob.arrayBuffer().then(sha256).catch(() => null) : Promise.resolve(null);
+    const sid = strongsBookId(this.meta);
+    this.studyPdfSha = (bid || sid) && blob ? blob.arrayBuffer().then(sha256).catch(() => null) : Promise.resolve(null);
     if (bid) {
       const visit = this.visit;
       Promise.all([loadSharedRefs(), this.studyPdfSha.then((sha) => loadBookVerses(bid, sha))]).then(([refsData, verseData]) => {
